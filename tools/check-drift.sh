@@ -134,19 +134,22 @@ done
 
 # House params: a scada writes its own operational-params.json (the cold
 # latch that refuses dispatch), so a box's copy can differ from the tlayouts
-# source. Report the difference; a person decides which side is right. A
-# house that does not answer, or holds no params file, is not drift.
+# source. The source is the file committed on tlayouts origin/main, as
+# roll.sh reads it, so an uncommitted regeneration in the working tree
+# cannot report drift. Report the difference; a person decides which side
+# is right. A house that does not answer, or holds no params file, is not
+# drift.
 UMBRELLA="$(cd "$(dirname "$0")/../.." && pwd)"
 check_house_params() {  # house source-file boxes...
-  local house="$1" src="$UMBRELLA/tlayouts/output/$1/$2" want got box dir
+  local house="$1" file="$2" src want got box dir
   shift 2
-  [ -f "$src" ] || return 0
-  want=$(shasum -a 256 "$src" | cut -d' ' -f1)
+  src=$(git -C "$UMBRELLA/tlayouts" show "origin/main:output/$house/$file" 2>/dev/null) || return 0
+  want=$(printf '%s\n' "$src" | shasum -a 256 | cut -d' ' -f1)
   for box in "$@"; do
     for dir in scada; do
       got=$($SSH "$box" "sha256sum .config/gridworks/$dir/operational-params.json 2>/dev/null | cut -d' ' -f1" 2>/dev/null)
       [ -z "$got" ] || [ "$got" = "$want" ] || OUT="$OUT
-  $box: $dir/operational-params.json differs from tlayouts output/$house/${src##*/} (not a pull + restart: compare the two and decide which side is right)"
+  $box: $dir/operational-params.json differs from tlayouts origin/main output/$house/$file (not a pull + restart: compare the two and decide which side is right)"
     done
   done
 }
@@ -155,16 +158,17 @@ check_house_params beech gw.house0.operational.params.json beech beech2
 check_house_params maple gw.house0.operational.params.json maple maple2
 
 # Box READMEs: a box's ~/README.md is a copy of its instance-README.md in
-# gridworks-infra, and only this check notices when one side moves on.
-# The fix is a copy after a person has compared the two; the repo file is
-# the record. A box with no ~/README.md is not drift.
+# gridworks-infra as committed on origin/main, and only this check notices
+# when one side moves on. The comparison reads origin/main, so a parked
+# branch or an uncommitted edit in the working tree cannot report drift. The fix is a copy after a person has compared the two and
+# committed the newer one. A box with no ~/README.md is not drift.
 check_readme() {  # host infra-dir
-  local src="$UMBRELLA/gridworks-infra/$2/instance-README.md" want got
-  [ -f "$src" ] || return 0
-  want=$(shasum -a 256 "$src" | cut -d' ' -f1)
+  local infra="$UMBRELLA/gridworks-infra" src want got
+  src=$(git -C "$infra" show "origin/main:$2/instance-README.md" 2>/dev/null) || return 0
+  want=$(printf '%s\n' "$src" | shasum -a 256 | cut -d' ' -f1)
   got=$($SSH "$1" 'sha256sum ~/README.md 2>/dev/null | cut -d" " -f1' 2>/dev/null)
   [ -z "$got" ] || [ "$got" = "$want" ] || OUT="$OUT
-  $1: ~/README.md differs from gridworks-infra/$2/instance-README.md (compare the two, then copy the repo file to the box)"
+  $1: ~/README.md differs from gridworks-infra/$2/instance-README.md on origin/main (compare the two, commit the newer one, then copy it to the box)"
 }
 check_readme gnr gnr
 check_readme rmqbot rmqbot

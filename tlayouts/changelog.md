@@ -10,6 +10,45 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-01 — The gens state the Versant A-1 tariff as residential.tou.tariff (`b668535`, jm/layout-lite-015, OPS-729)
+
+**Why.** Every house on the Versant Home Eco rate is billed on one
+sheet, so the tariff is one instance, `VERSANT_A1_HOME_ECO_BONUS` in
+`tlayouts/tariffs.py`, and each gen names it instead of spelling out
+the windows. The instance states the periods, seasons, delivery
+prices, holidays and provenance from pages 6.1.1 and 6.1.2 of the
+2026-07-01 sheet; `HolidayObservance` is `Unknown` until Versant says
+how a weekend holiday is observed. The snapshot is regenerated from
+sema f127e90 with the tariff closure allowed as staging, and every
+committed operational-params output is regenerated. `spruce.uploaded.json`
+is left as committed: the gen's output differs from it on an unrelated
+CtAdc block, and that is its own question.
+
+## 2026-11-26 — A sim built from a real spec does not serve its web server and has its own ids (`dc3ceff`, on main)
+
+**Why.** The scada binds the layout's web server so picos can post to
+it, and a sim house has no pico on the network: its pico-fed nodes are
+read through the plant. A sim that still binds port 8000 cannot share a
+network namespace with a second sim scada, and the simulated stack runs
+beech1 and beech2 in one pod. The stack's own generator used to turn the
+server off after generation; the rule is about a kind of house, so it
+belongs in `simulate()` with the other hardware rules. `web_server_serve`
+is a config field, true for every real house and for the authored sims,
+which are unchanged.
+
+The first play of the pod on the two twins showed that they shared every
+component, node and channel id. beech2 took its ids from beech1's output,
+and beech1 and the sim spruce took theirs from the real house's layout on
+their first generation. The journal keys `reading_channels` by channel id
+alone, so it refused beech1's `layout.lite` with a unique violation and
+filed both houses' readings under beech2's TerminalAsset. An id names one
+thing in one house. `id_reference` now returns only the house's own
+committed layout, the three sims were regenerated with every id minted,
+and `test_no_two_houses_share_an_id` compares every sim with every other
+and with its real house. The test was written first and failed on 216
+shared ids between the twins. `SimHouse.twin_of` is gone, and the twins
+test sets every id aside along with the aliases.
+
 ## 2026-11-25 — simulate() builds a sim house from a real spec; sim_gen.py beech1, beech2 and spruce; the beech2 twin (`d907d9e`, jm/sim-gen, OPS-720, on main)
 
 **Why.** The spruce and beech sims each restated, by hand, how a real

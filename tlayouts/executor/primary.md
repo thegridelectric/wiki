@@ -1,6 +1,6 @@
 # tlayouts — spec (primary)
 
-Status: Draft · Pass 0 · Updated 2026-10-28
+Status: Draft · Pass 0 · Updated 2026-11-26
 
 > What this is: the generators that author every GridWorks hardware layout
 > and its paired operational params as validated Sema words, and the repo
@@ -72,11 +72,14 @@ scada suite's fixtures. beech1-sim, beech2-sim (House0) and spruce-sim
 real house's config, with the rules for what replaces each kind of
 hardware held once, so a change to the real house reaches its sims or
 breaks the gen. beech1 and beech2 are twins, one spec at two aliases whose
-layouts differ only in `GNodes` and `TerminalAssetAlias`; which variant
-each runs is only in its operational params. Every sim
+layouts differ only in `GNodes`, `TerminalAssetAlias` and the value of
+every id; which variant each runs is only in its operational params. Every sim
 house's GNodes are the grid node registry's dev seed, read from the copy of
-its export in `src/tlayouts/dev_universe/` (pinned by `REGISTRY_COMMIT`);
-no driver states an id, and `tests/test_sim_regen.py` holds every
+its export in `src/tlayouts/dev_universe/` (pinned by `REGISTRY_COMMIT`).
+The lookup is by alias (`tlayouts.dev_universe.gnode`) and fails by name
+for an alias the export lacks. The authored sims (orange, willow, hazel,
+larch) have their own drivers and take their GNodes from the same lookup.
+No driver states an id, and `tests/test_sim_regen.py` holds every
 committed sim output equal to a regen and every sim GNode equal to the
 seed's. Oak, fir and elm have no siegenthaler loop and
 are authored as House0 homes until a sieg-less layout word exists. Oak
@@ -128,6 +131,14 @@ live record.
   node-bound component keeps its id when the rename is declared per house
   in the config's `renames` (new name, deployed name). Undeclared, the new name is minted and the
   channel's history splits at the id.
+- **Every id is one house's own.** No component, node or channel id
+  appears in two layouts. The journal keys a channel by its id alone, so
+  two houses that share a channel id are one house to it: it refuses the
+  second layout and files both houses' readings under the first. A sim
+  built from a real spec reads ids only from its own committed layout and
+  mints them all on its first generation (`sim_gen.py` `id_reference`);
+  `tests/test_sim_regen.py` compares every sim layout with every other
+  and with the real house it was built from.
 - **An id is minted once per run.** A component key that neither the
   reference nor the previous output holds is minted on its first lookup
   and returned on every later one, so two emitters that name one

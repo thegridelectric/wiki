@@ -1,6 +1,6 @@
 # simulated-world
 
-Status: Draft · Pass 0 · Updated 2026-11-18
+Status: Draft · Pass 0 · Updated 2026-11-26
 
 > What this is: the home for the work that runs GridWorks as a simulated
 > world on the simulation host. What a World is, and how laptop,
@@ -71,6 +71,17 @@ The designs are in [`designs/`](designs/), and
   to say a 0-10 V level; the spaceheat channel names (OPS-444). The two
   plant words are unsigned in
   `designs/simulated-test-environment/new-sema-words-to-review.md`.
+- **What the web pages show for a simulated house.** With the registry
+  in the pod, `g_nodes` has all twelve TerminalAssets of the dev seed,
+  and the houses table lists twelve rows: the two twins with status and
+  snapshots, and ten houses with nothing behind them. The houses table,
+  house picker and morning report show the TerminalAsset's display name
+  (`beech-at`, `beech-buf`); the real-time page header shows a segment
+  of the scada's alias, and the information and alerts pages show the
+  alias first, so those pages say nothing about a twin's variant.
+  Whether the table should list a TerminalAsset that has never
+  reported, and whether the other pages should take the display name,
+  are front-end questions.
 - **Work with no design yet:**
   - the simulated house past the plant seam (scada executor `plant.md`):
     the pico actors' HTTP half has no simulated form and a sim-word actor
@@ -89,6 +100,31 @@ The designs are in [`designs/`](designs/), and
     built against them;
   - the model's outdoor temperature input, which nothing sets, so a
     simulated house runs at a constant 268.15 K.
+
+## Simulation speed, a guess
+
+A guess at how fast a simulated World can run once every service takes
+its time from a clock it is given, which is where decision 4 leads. It is a guess from two measurements
+on a laptop on 2026-11-26, with every service still on the wall clock.
+
+- **The plant is not the limit.** The Beech plant's FMU (179 continuous
+  states, 5 s steps) ran 24 simulated hours in 11 s with every input
+  cycling, about 7,800 times real time on one core. Its slowest single
+  step was 13 ms, a floor of about 385 times real time. The inputs were
+  on fixed timers with no scada in the loop.
+- **The FLO probably is.** In the dev pod the FLO answered an AllTanks
+  house 46 s after the ask and a BufferOnly house about 75 s after
+  that, one after the other. A house asks once per market slot, so one
+  FLO worker serving one house an hour-long slot in about a minute
+  gives roughly 50 times real time, and less with more houses per
+  worker.
+- **Everything else is the wall clock.** The plant's loop, the scada's
+  timers and report cadence, the LTN's wait before a slot and the
+  market's slots all read the host clock today. None is known to be
+  slow; none has been measured under a fast clock.
+
+So the first estimate is tens of times real time, set by the FLO's
+solve per slot, with FLO workers in parallel as the way past it.
 
 ## Loose ends
 

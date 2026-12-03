@@ -1,6 +1,6 @@
 # Deploying a gwbase service — the recommended box pattern
 
-Status: Draft · Pass 0 · Updated 2026-08-27
+Status: Draft · Pass 0 · Updated 2026-12-01
 
 > What this is: the recommended way to run a gwbase service on a production
 > box. Heritage: the gwproactor/scada service setup (a systemd unit running
@@ -51,6 +51,16 @@ Status: Draft · Pass 0 · Updated 2026-08-27
    wrapper around a container. gwbase services run as the venv binary under
    systemd. This keeps the image build/push/pull machinery out of the
    change-to-box path entirely.
+6. **One timezone: America/New_York, on the box and in every log.** The
+   box's system timezone is `America/New_York` (`timedatectl
+   set-timezone`), and every service `.env` sets
+   `<PREFIX>_LOG_TZ=America/New_York`, so the shell, journald and the
+   service logs read the same clock. Both are box state and are recorded
+   in the box's instance-README. A service writes its logs through the
+   gwbase actor logger, which stamps in `log_tz`; a service that keeps
+   log files of its own stamps them through the same `log_tz`, never
+   through the box clock. Stored data keeps UTC; the timezone is for
+   people reading logs.
 
 ## Unit skeleton
 

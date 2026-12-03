@@ -1,4 +1,4 @@
-Status: Draft · Pass 0 · Updated 2026-11-25
+Status: Draft · Pass 0 · Updated 2026-12-01
 
 # Running an LTN + SCADA from a checkout (cold start)
 
@@ -158,8 +158,12 @@ box's own file is not kept, since the committed JSON of the line it
 came from is its record, and any `<stem>.<date>-pre-roll.json` an
 earlier roll left is removed. Every house but spruce
 has a second pi, `<house>2`, whose `gwspaceheat2` reads
-`~/.config/gridworks/scada2/`. A second pi is left alone by a roll: its
-checkout does not move and its service is not restarted, and its layout
+`~/.config/gridworks/scada2/`. A roll moves the second pi with the
+primary: it fast-forwards the checkout, clears scada2's stored events and
+restarts `gwspaceheat2`, and it refuses while the pi's unit files differ
+from the target's. The units in `/etc/systemd/system` are symlinks into
+the pi's checkout, so a unit change needs a fast-forward and a
+`systemctl daemon-reload` on the pi before the roll. A second pi's layout
 is compared on the part scada2 senses (the `s2` node and its hierarchy,
 their components and cacs, the channels those nodes capture); a
 difference there stops the roll, and the fix is made by hand.

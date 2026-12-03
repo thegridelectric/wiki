@@ -12,9 +12,51 @@ Newest at the top.
 
 ---
 
+## 2026-11-30 — Improve robustness and clarity
+
+`7793bec`, on `dev`, the last commit of PR 6 (OPS-721; the PR merged
+fast-forward, so this is its head). The smaller findings of review round
+2a, by the author: `FmuPlantModel` closes itself when a start fails part
+way and `close` is safe twice, so a refused FMU leaves no unzipped
+directory; `main` checks the alias and the FMU's `TOutdoor` input before
+building the model, and stops the plant and the poller in nested
+`finally` blocks; `wall_time_utc` returns `UtcIso8601Millis` through the
+snapshot's format; the unused `FLUX_TYPE_NAME` is gone; `DEPTH_SUFFIXES`
+and `KELVIN_AT_0_C` are defined once in `fmu_model.py`; `outdoor.py`
+closes its response plainly; the outdoor tests cover a non-Fahrenheit
+unit and `next_flux` setting `TOutdoor`.
+
+## 2026-11-30 — The weather poll thread survives a failed pull
+
+`b26ddf7`, on `dev`, PR 6 (OPS-721). The poller catches any exception
+from a pull, logs it and retries on `RETRY_S`; before, an
+`AttributeError` from a non-dict bundle entry or an `IncompleteRead`
+escaped the tuple it caught and ended the thread with a traceback on
+stderr. A list entry that is not a dict is skipped. Tested with both
+failures in sequence.
+
+## 2026-11-30 — An FMU declares the layout type it was built for
+
+`0098e4e`, on `dev`, PR 6 (OPS-721). Every plant model has a fixed
+`parameter String layoutType` (`gw.house0.layout` in `Beech.mo`,
+`gw.katahdin.layout` in both Katahdin models), and `fmu_model` in
+`plant.py` compares it with the loaded layout's type name before any
+channel is bound. A House0 FMU given a Katahdin layout was refused as a
+list of unbound channels; now it is refused by type, in one line. An
+override naming `layoutType` is refused as not a Real parameter.
+
+## 2026-11-30 — Beech's store-valve input is valvedToCharge
+
+`276ab4c`, on `dev`, PR 6 (OPS-721). The House0 store relay's FMU input
+was `chargeDischarge`, the one input whose name did not say what 1
+means. `storeCharging` would mislead too: the store charges only with
+the valves in that posture and the heat pump on, and discharges only
+with the store pump running. `valvedToCharge` names the valve posture
+and nothing more.
+
 ## 2026-11-26 — minor doc fixes
 
-`13e92bf`, branch `jm/intercept-relay`, OPS-721. The `state_effects` docstring and the
+`13e92bf`, branch `jm/intercept-relay`, on `dev` as `9122f5c`, OPS-721. The `state_effects` docstring and the
 README said the intercept relay has no row because the model's boiler fires
 on its own aquastat. That is true of a real Katahdin and of the Beech plant.
 The Katahdin models' boiler is water and iron with no burner, which is the
@@ -23,7 +65,7 @@ the plant a boiler that fires and a relay that stops it is OPS-725.
 
 ## 2026-11-25 — The four fixtures follow tlayouts with updated GNodeIds from the grid node seed
 
-`41949da`, branch `jm/intercept-relay`, OPS-721. Every layout in `tests/config` is a
+`41949da`, branch `jm/intercept-relay`, on `dev` as `3452679`, OPS-721. Every layout in `tests/config` is a
 byte copy of its `output/*-sim` file at tlayouts `d907d9e`, where the sim
 houses take their d1 identity from the registry's export (OPS-720): larch,
 hazel and orange get the registry's GNodeIds and PositionPointIds and
@@ -33,7 +75,7 @@ reads changed.
 
 ## 2026-11-25 — The scada's clock cannot run the plant ahead; the fmu tests run in a Linux container
 
-`0abd0a7`, branch `jm/intercept-relay`, OPS-721. Three asks of the PR 6 review, done
+`0abd0a7`, branch `jm/intercept-relay`, on `dev` as `0ccf0a3`, OPS-721. Three asks of the PR 6 review, done
 on our branch for the author to evaluate. An actuation is logged with its
 stamp's offset from the plant's clock and warns over 2 s, so a run's log
 shows whether the scada and the plant agree on the time. `actuate` takes
@@ -46,7 +88,7 @@ broker's container network on a laptop and the host's in CI.
 
 ## 2026-11-25 — The Beech fixture takes the registry's d1 identities
 
-`1258637`, branch `jm/intercept-relay`, OPS-721. `tests/config/gw.house0.beech.layout.json`
+`1258637`, branch `jm/intercept-relay`, on `dev` as `b79ab0c`, OPS-721. `tests/config/gw.house0.beech.layout.json`
 is a byte copy of tlayouts `5313ab2` `output/beech1-sim/gw.house0.layout.json`:
 the sim Beech is `d1.isone.me.versant.keene.beech1` with the GNodeIds of
 the registry's dev seed, one source for d1 identity (OPS-720). Nothing
@@ -54,7 +96,7 @@ about the plant changed.
 
 ## 2026-11-25 — heat call on opto pin does not need a threshold; its boolan
 
-`fc0f85e`, branch `jm/intercept-relay`, OPS-721. The Gw108 reads a zone's heat call
+`fc0f85e`, branch `jm/intercept-relay`, on `dev` as `590952e`, OPS-721. The Gw108 reads a zone's heat call
 on an opto input: whether the thermostat circuit is closed, a digital
 fact. The plant fed that pin from the wire's power in the model through a
 hand-kept 0.5 W threshold, a trip level no hardware has and no word could
@@ -69,8 +111,8 @@ container.
 ## 2026-11-25 — The layouts are the generator's, and each relay's states are read from them
 
 `8dc2f5d`, branch `jm/intercept-relay`, cut on top of `ow/beech-plant`
-(685d1a5), OPS-711. PR #7 into `beech-plant`, a copy of the PR 6 head in
-thegridelectric's repo. The scada and the layout generator moved to `gw.boiler.backup`
+(685d1a5), on `dev` as `7d5f2a1`, OPS-711. PR #7 into `beech-plant`, a
+copy of the PR 6 head in thegridelectric's repo. The scada and the layout generator moved to `gw.boiler.backup`
 001 with `InterceptRelayName`, and a plant at 685d1a5 refused the layouts
 they now write ("Version Input should be '000'"), so the simulated stack
 could not start.
@@ -116,6 +158,24 @@ silicon laptop. Its steps were run by hand: the FMU build on the laptop,
 then in a Linux container on the dev broker's network ruff, pyright, the
 staging check and pytest with the `fmu` and `live` tests (97 passed, 1
 skipped).
+
+## 2026-11-23 — PR 6: A simulated plant for House0 and Katahdin houses
+
+Eleven commits on `dev`, `8960ff5` to `f5b21f3` (2026-11-10 to
+2026-11-23), by the plant's author; reviewed under OPS-721 and merged
+2026-11-30 with the review commits above on top. The snapshot adds
+`sim.plant.flux`, `sim.plant.actuation` and `gw.house0.no.sieg`
+(`8960ff5`). `ta-plant` is a terminal asset GNode that speaks those two
+words with a drifting model (`a0e66d2`), logs each actuation (`2a8ba6b`),
+reads a House0 layout with a Siegenthaler loop (`cdce2b8`) and runs the
+physics of a Katahdin house from a Modelica FMU (`f348093`). `Hydronic.mo`
+is the library of parts, with the Katahdin plant as connected components
+(`2001f42`) and Beech placed as on its schematic (`99376ff`), which the
+plant runs for a House0 house from `BeechPlant.fmu` (`fc1d086`). Beech's
+zones are fitted to the house: cycling thermostats, emitters the water
+passes along, rooms of air and fabric (`41a5c99`); `f5b21f3` tunes the
+fidelity further and adds the weather-forecast outdoor air. The spec is
+`executor/simulated-plant.md`.
 
 ## 2026-11-08 — Snapshot adds gw.katahdin.layout and catches up to sema dev
 

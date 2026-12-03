@@ -1,21 +1,23 @@
 # gridworks-terminalasset — executor hub
 
-Status: Draft · Pass 0 · Updated 2026-11-08
+Status: Draft · Pass 0 · Updated 2026-12-01
 
 What this is: the rebuild spec for `gridworks-terminalasset`, the repo
 holding terminal asset GNode actors — simulated terminal assets first
-(the comms rig for the scada simulation harness, seed of the live
-hybrid fleet). Most of the spec is Open; this hub records what the
-hello-world increment ([OPS-404](https://linear.app/gridworks/issue/OPS-404), shipped 2026-06-11) settled.
+(the plant behind a simulated scada, seed of the live hybrid fleet).
+This hub records what the hello-world increment
+([OPS-404](https://linear.app/gridworks/issue/OPS-404), shipped
+2026-06-11) settled; the plant is its own sub-spec.
 
 ## Overview
 
 A terminal asset is the GNode avatar for a real-world transactive
 device. This repo's actors are built on gridworks-base
-(`GridworksActor`), AMQP-native on the rabbit routing fabric. The
-first inhabitant is `gwta.hello` — a heartbeat-only actor proving the
-comms plumbing; simulated sensor emission arrives with the
-simulated-test-environment design (OPS-40).
+(`GridworksActor`), AMQP-native on the rabbit routing fabric. Two run:
+`gwta.hello`, a heartbeat-only actor proving the comms plumbing, and
+`ta-plant`, the simulated plant that runs a house's physics from a
+Modelica FMU and exchanges `sim.plant.flux` and `sim.plant.actuation`
+with the house's scada ([`simulated-plant.md`](simulated-plant.md)).
 
 ## Settled facts (verified by the hello-world live run, 2026-06-11)
 
@@ -32,9 +34,11 @@ simulated-test-environment design (OPS-40).
   `ta_tx`, per-instance queue, `heartbeat.a` broadcast
   (`gwta/hello.py`).
 - **Identity.** TerminalAsset is a *physical* GNode class: its
-  `g.node.gt.json` carries `BaseClass: TerminalAsset` + a
-  `PositionPointId`. Dev runs self-mint a throwaway identity
-  (`ensure_g_node_json`); real assets get provisioned. Binding
+  `g.node.gt.json` has `BaseClass: TerminalAsset` + a
+  `PositionPointId`. The hello actor self-mints a throwaway identity
+  (`ensure_g_node_json`); the plant writes its identity from the
+  layout's TerminalAsset GNode, whose ids come from the registry's d1
+  seed through tlayouts; real assets get provisioned. Binding
   invariant: `GNodeGt.alias == settings.service_alias` (enforced by
   gwbase at boot).
 - **Provisioning.** The exchange fabric is declared idempotently from
@@ -58,9 +62,8 @@ simulated-test-environment design (OPS-40).
 
 ## Open
 
-- The simulated terminal asset proper (synthetic channels, comms-test
-  knobs, sema words for simulated sensor data) — specified in the
-  `simulated-test-environment` design (OPS-40); distills back here as it
-  ships.
-- GNode registry: when a terminal asset stops self-minting and gets a
-  real provisioned identity (carried from the hello-world design).
+- GNode registry: when a terminal asset stops writing its own identity
+  file and gets a real provisioned identity (from the hello-world
+  design).
+- The plant's own open points are in
+  [`simulated-plant.md`](simulated-plant.md) "Questions" and "Open".

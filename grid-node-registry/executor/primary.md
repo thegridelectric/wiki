@@ -1,6 +1,6 @@
 # grid-node-registry — spec (primary)
 
-Status: Draft · Pass 0 · Updated 2026-11-25
+Status: Draft · Pass 0 · Updated 2026-11-26
 
 > What this is: the faithful spec of the **Grid Node Registry** (`gnr`) — the
 > authoritative record of GridWorks GNodes, their geographic positions, and the
@@ -86,6 +86,37 @@ universe** mirror production — the same GNode topology re-aliased into `d1.*` 
 without ever touching real money. The test harness (see the standup design) is
 exactly such a dev universe: the deployed systems (`hw1.isone.me.versant.keene.*`)
 and the parent GNodes they require, re-aliased into `d1`.
+
+**The dev seed is the one source of d1 GNode identity.** The seed
+(`gnr.dev_universe`) is a static forest of 46 GNodes: the copper backbone
+down to two local markets, `d1.isone.me.versant.keene` and
+`d1.isone.ct.newhaven`; ten Active homes and one Pending home (`willow`
+under keene, locationless), each an LTN with its `.ta` and `.scada`; and
+the forest roots `d1.time`, `d1.flo`, `d1.weather` and `d1.price`. Every
+GNodeId and PositionPointId is a function of the alias, so no id is typed
+by hand. A TerminalAsset and its LTN have different PositionPointIds.
+
+Other repos read the seed through its export. `gnr export-dev <dir>`
+writes one `g.node.gt` file per GNode, named by the sema filename grammar
+(`d1.isone.me.versant.keene.beech1-g.node.gt-006.json`), and the committed
+folder is `dev-universe/`. A test asserts the committed folder equals a
+fresh export (`tests/test_dev_universe_export.py`), so a seed change
+cannot merge without its export. A consumer copies the files it needs and
+records the registry commit beside the copy in
+`<copy-dir>/REGISTRY_COMMIT`. A refresh is a copy at the new commit plus
+the new hash, and the consumer's own tests then say what the new ids
+broke. A consumer does not import the registry package and does not copy
+the id function with its domain tag, since each would be one more
+hand-kept copy.
+
+A twin is a second leaf. Two variants of one house run head to head as
+two homes in the seed, `…keene.beech1` and `…keene.beech2`
+(`../../world/primary.md` "Invariants", 6). The alias says nothing about
+the variant. The DisplayName of each twin's TerminalAsset does, since a
+display name is the label a person reads: `beech-at` for the house that
+uses all its tanks and `beech-buf` for the one that uses only its buffer
+(`TWIN_DISPLAY_NAMES`, `tests/test_display_name.py`). A twin goes into
+the seed when an experiment uses it.
 
 **Universes are durable; runs are ephemeral.** A broker
 vhost is **`<universe>__<run>`**, **uniform across all kinds including
@@ -672,7 +703,13 @@ the write loop) a real broker by the layered suite:
   from env or prompt; waits on the typed verdict, then polls the API as the
   visibility proof).
 - **`gnr.dev_universe`** — the dev-universe seed (direct inserts through the
-  codec + `claim_alias`; see the limits below).
+  codec + `claim_alias`; see the limits below) and its export
+  (`export_dev_universe`, the `gnr export-dev` command, the committed
+  `dev-universe/` folder).
+- **The image** — `Dockerfile` and `.github/workflows/image.yml` publish
+  `ghcr.io/thegridelectric/grid-node-registry` on each push to main,
+  tagged by the full commit SHA. The package is public, so a stack that
+  runs the registry pulls it at a pinned commit with no login.
 - **`tests/`** — the layered harness (Layer 0 unit / Layer 1 real Postgres /
   Layer 2 real broker; `testcontainers` by default, `GNR_TEST_PG_URL` /
   `GNR_TEST_RABBIT_URL` opt-ins for already-running infra, self-skip

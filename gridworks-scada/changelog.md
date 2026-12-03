@@ -10,6 +10,65 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-01 — The scada units turn on Python's faulthandler (`4f2ea9ff`, squash of jm/scada-heap-abort, PR #648, OPS-736)
+
+**Why.** fir (2026-11-24) and elm (2026-12-01) each lost the scada to
+glibc heap corruption: `free(): corrupted unsorted chunks`, SIGABRT,
+a systemd restart, and nothing in the journal about which code was
+running. `Environment=PYTHONFAULTHANDLER=1` in `gwspaceheat.service` and
+`gwspaceheat2.service` makes Python write every thread's traceback to
+the journal when the process gets SIGABRT, so the next abort names the
+native call behind it. The systemd watchdog also kills with SIGABRT, so
+a watchdog kill now leaves the same traceback. `tests/test_service_units.py`
+pins the setting in both units. A pi picks it up when root reinstalls
+the unit files; `roll.sh` refuses to move a pi whose unit files changed
+until that is done.
+
+The squash also fixes CI, red on `main` since #647: `test_ltn_zone_is_the_tariff_zone` builds its own LTN settings
+and instantiates the app outside the live-test helper, so nothing put
+TLS keys in its config dir. The repo's test dotenv turns TLS off, which
+is how it passes on the laptop; GitHub CI replaces that dotenv with
+`tests/config/.env-ci`, where every link uses TLS, and the LTN's
+`scada_mqtt` client failed at `tls_set` for want of a cert. The test now
+does what the helper does: when the settings use TLS it copies the test
+keys into place (`gwproactor_test.certs.copy_keys`), which CI generates
+from its test CA. Reproduced locally with
+`GWPROACTOR_TEST_DOTENV_PATH=tests/config/.env-ci` before the fix.
+
+## 2026-12-01 — layout.lite 015: the scada speaks residential.tou.tariff (`dc684ac9`, jm/layout-lite-015, OPS-729)
+
+**Why.** The tariff the layout stated, `gw.tou.tariff` 000, had the
+on-peak windows and nothing else, so the scada knew no holidays: it ran
+the heat pump's on-peak rules on Thanksgiving. `residential.tou.tariff`
+000 states the periods as a ladder, the seasons, the delivery prices,
+the holidays as date rules with the observance and the day a holiday is
+read as, and the sheet's provenance. The snapshot is regenerated from
+sema f127e90 with the closure allowed as staging; the twins are
+hand-written with every axiom as a `check_axiom_n` and a refusing test
+per clause; `layout.lite` moves to 015 and the operational params point
+`Tariff` at the new word, with the four fixtures on the Versant A-1
+instance. One reader, `tou_schedule`, answers which period a moment is
+in and when the next window of a period opens: a holiday takes the
+windows of `HolidayReadAs`, shifted by the observance rule. The actor's
+`in_onpeak_window` and the House0 buffer-only machine's readiness check
+read it, so the machine's hardcoded 5, 6, 14 and 15 o'clock hours are
+gone: a window two hours ahead on the tariff is what makes the buffer
+check run, and a holiday or weekend has none. No house rolls to 015
+until the closure promotes: the journalkeeper, gateway and api hold
+published words only and would drop the layout.
+
+## 2026-12-01 — The LTN's zone is the tariff's zone (`f5540625`, squash of jm/ltn-zone-from-tariff, PR #647, OPS-729)
+
+**Why.** The scada and every node actor read the house's zone from
+`Tariff.TimezoneStr` in the operational params, while the LTN read a
+settings default, `America/New_York`, with two more literals in the
+saved-event filename and the dashboard title. One house, one zone: the
+LTN reads `self.ops.Tariff.TimezoneStr` like the scada and hands the
+zone to its contract handler and dashboard. `LtnSettings.timezone_str`
+and its `LTN_TIMEZONE_STR` env line are gone. A test boots an LTN app on
+an operational-params file whose tariff names Chicago and asserts the
+LTN and its contract handler run on that zone.
+
 ## 2026-11-25 — The snapshot takes gw.boiler.backup 001 as published (`8559fc37`, squash of jm/boiler-backup-001-published, PR #644, OPS-716)
 
 **Why.** gw.boiler.backup 001 was promoted in sema (`672c1aa`) so that

@@ -1,6 +1,6 @@
 # Prepare for Kubernetes
 
-Status: Draft · Pass 0 · Updated 2026-11-25 · Linear: OPS-676
+Status: Draft · Pass 0 · Updated 2026-12-01 · Linear: OPS-676
 
 **EDD: no** a deployment-shape change; verified by the first service
 running as two copies with two identities, each seen connecting through
@@ -68,6 +68,36 @@ the Supervisor (OPS-695).
    the process owner (systemd's infra roster today, a label selector
    under Kubernetes) and never from the registry, which does not know
    where things run.
+
+## Image names and tags
+
+Settled 2026-12-01 for every GridWorks service image; the durable home,
+once a second service follows the ear, is the gwbase executor beside
+`service-deployment.md`, whose rule that our services run native is
+what this design changes.
+
+- **Registry.** `ghcr.io/thegridelectric/<name>`, public, built by the
+  repo's own `image.yml` on each push to `main`, for amd64 and arm64.
+- **Tags.** Two: `latest`, and `<commit date>-<short sha>`
+  (`2026-12-01-4903e7a`, ISO date, seven hex). The pin is the dated
+  tag. The date is the commit's, so the tag is a function of the commit
+  alone: it sorts, it reads, it can be written down before CI runs, and
+  a rebuild of one commit gives one tag.
+- **No published build from a dirty tree.** CI builds from a checkout.
+  A laptop build is `<name>:<commit date>-<short sha>-dirty` with no
+  registry prefix, so it cannot be pushed by mistake and `docker image
+  ls` says what it came from.
+- **Settings in the environment, state on a volume.** No `.env` or
+  credential file in the image; settings are the service's `<PREFIX>_`
+  variables, secrets are environment variables too, and the XDG data and
+  state homes point at one mounted `/data`.
+
+Open: whether `<name>` is the repo name (`grid-node-registry`,
+`gridworks-ear`) or the service's short name (`gnr`, `ear`, as
+`service_name` already spells it). The ear's first image and the
+registry's `image.yml` follow the decision; the dev broker image
+`dev-rabbit` keeps its `chaos__<sha>__<date>` tags until it is rebuilt
+to this grammar.
 
 ## Queues stay ephemeral
 

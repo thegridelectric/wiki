@@ -4,6 +4,16 @@ One entry per commit in `thegridelectric/gridworks-alerter`,
 `thegridelectric/gridworks-alerts` and `thegridelectric/gridworks-alert-manager`
 (git = the what, this = the why).
 
+## 2026-11-26 — gwalert does not run the hp_onpeak check (`8afe035`, gridworks-alerts)
+
+The legacy detector's loop skips `check_hp_on_during_onpeak`; the
+method stays for the port to read. Why: the check knows on-peak as a
+fixed weekday list, so it paged on Thanksgiving, a tariff holiday with
+no on-peak, and would have paged on the next holiday too. The alerter
+takes the kind over with the tariff's holidays stated in the layout
+(`gw.tou.tariff` 001), the detector-port design's active spoke
+(OPS-602).
+
 ## 2026-11-25 — The alerter decodes the layout.lite the fleet sends (`715ccc0`, PR #16, gridworks-alerter)
 
 The seed names `layout.lite` bare, so a regen takes the latest published

@@ -10,9 +10,7 @@ git history.
 
 Newest at the top.
 
-## 2026-11-26 — The registry publishes its image; the twins are named for their variant; the first snapshot's delay is a setting (jm/image-and-twin-names)
-
-<!-- pending commit -->
+## 2026-11-26 — The registry publishes its image; the twins are named for their variant; the first snapshot's delay is a setting (`3e9c863`, #21, on main)
 
 **Why.** The simulated stack ran no registry, so its journal's `g_nodes`
 rows were inserted by SQL and the journal was the only place a display

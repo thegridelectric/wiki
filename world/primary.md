@@ -1,6 +1,6 @@
 # world — standing up a GridWorks universe
 
-Status: Draft · Pass 0 · Updated 2026-11-25
+Status: Draft · Pass 0 · Updated 2026-11-26
 
 > What this is: the hub for **building and running a GridWorks World** — a
 > self-contained instance of the ecosystem, at any scale and fidelity (one
@@ -56,6 +56,15 @@ fleet".)
    universe noticing. A GNode's public HTTP route is a façade for readers
    outside the broker, not a way for GNodes to find each other. A GNode
    that holds another GNode's URL is the defect this rules out.
+6. **A twin is a second leaf.** Two variants of one house are compared
+   by running them head to head as two homes built from one spec, in one
+   run and one market (`d1.isone.me.versant.keene.beech1` and
+   `…keene.beech2`). The two differ in identity, which includes every
+   component, node and channel id, and in the operational params, which
+   say which variant each runs. The alias says nothing about the
+   variant, and the experiment's instance records which alias ran which.
+   A home that exists only as a simulation takes a number; a home that
+   stands in for one real house keeps its name.
 
 ## DNS names
 

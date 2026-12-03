@@ -8,6 +8,33 @@ corresponding code-repo commit.
 This changelog does NOT track wiki edits — those live in the wiki
 repo's git history.
 
+## 2026-12-01 — residential.tou.tariff 000 and its vocabulary, staging; layout.lite 015 (`f127e90`, OPS-729)
+
+One word states a residential time-of-use delivery tariff completely, so
+the price service, the dashboard, the MarketMaker, the scada and the
+alerter read the tariff from the house's layout and none keeps a copy.
+`gw.tou.tariff` 000 had the on-peak windows alone; on Thanksgiving 2026
+the dashboard subtracted an on-peak premium the price service had not
+added and showed negative prices (OPS-726).
+
+- Formats, published: `iso.date`, `https.url`, `month.day`,
+  `month.number`, `month.weekday.ordinal` (1 to 4 from the first, 5 the
+  last occurrence).
+- Enums, staging 000: `electric.utility`, `tou.period` (the ladder
+  `OffPeak`, `Shoulder`, `OnPeak`), `holiday.observance` (`NoShift`,
+  since `None` cannot be a Python enum member).
+- Types, staging 000: `gregorian.holiday` (a name as printed and one
+  rule form, a fixed month-day or an ordinal weekday of a month; the name
+  states the calendar, the vocabulary names no holiday list),
+  `tou.season`, `tou.period.schedule`, `tou.delivery.price`, and
+  `residential.tou.tariff` with seven axioms and the Versant A-1 instance
+  as its example.
+- `layout.lite` 015 and `gw.operational.params` 000 (in place) point
+  `Tariff` at the new word; 014 to 015 refuses with
+  `UpgradeRequiresContext`.
+- Mutation tests for every axiom clause. Promotion waits on Versant's
+  answer on weekend observance.
+
 ## 2026-11-25 — gw.boiler.backup 001 is published (`672c1aa`, OPS-716)
 
 **Why.** The scada, tlayouts and the terminal asset plant all decode

@@ -12,6 +12,16 @@ Newest at the top.
 
 ---
 
+## 2026-12-01 — The ear's own logs stamp in log_tz (`47d082a`, merged `57e1c16`)
+
+gwbase 0.7.3 gives every service a `log_tz` and stamps its actor log in it, but the ear's `state.txt` and `message.txt` used the plain logging formatter, which is the box clock (UTC on the ear box), so `EAR_LOG_TZ=America/New_York` in the box `.env` moved only the gwbase log. The CLI now loads the settings once in the typer callback and opens both files with a formatter that stamps in `log_tz`; `config` and `listen` read the settings from the context instead of each building their own. The `.env` line is recorded in the box's instance-README.
+
+## 2026-12-01 — The ear ships as an image; gwbase 0.7.3 (`b4fe512`, merged `5082ddf`)
+
+The ear is the first platform service to move into a container (OPS-676), so the repo gains a `Dockerfile`, a `.dockerignore` and `.github/workflows/image.yml`, which publishes `ghcr.io/thegridelectric/gridworks-ear` for amd64 and arm64 on each push to `main`, tagged `latest` and `<commit date>-<short sha>`. The tag is a function of the commit so it is known before the build and a rebuild reproduces it; a local build is tagged with a `-dirty` suffix and no registry prefix. The image takes its settings from `EAR_` environment variables and its state home is a `/data` volume (the XDG data and state homes), so the retry cache outlives a restart.
+
+Two code changes make the image possible. The store credential comes from boto3's default chain (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, else the `default` profile in `~/.aws/credentials`): `EAR_S3__PROFILE_NAME` defaults to empty and only a non-empty value selects a named profile, so the box logins keep working unchanged while a container passes the key in its env. And gridworks-base moves to `>=0.7.3,<0.8`, the fleet's one gwbase era (OPS-674): ActorBase changed additively since 0.5.15 and the ear's `bind_queue` override still reaches `set_qos` through `on_direct_message_bindok`; the suite passes against the dev broker. 0.7.3 logs in UTC unless `EAR_LOG_TZ` is set; that is a box `.env` line, recorded in the instance-README when it changes.
+
 ## 2026-10-09 — Track gwbase 0.5.15: user_id on every publish (`a289ec0`)
 
 gwbase 0.5.15 stamps `user_id` on every publish with the connection identity, so the broker's validated-user-id check verifies this service's publishes instead of skipping them (OPS-579); the floor and the lock move together so the deployed box installs it. Both actors on the ear box (`ear`, `gnr-ear`) pick it up at the next pull.

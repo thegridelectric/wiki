@@ -1,6 +1,6 @@
 # gwbase upgrade sweep
 
-Status: Draft · Pass 0 · Updated 2026-11-12 · Linear: OPS-674
+Status: Draft · Pass 0 · Updated 2026-12-01 · Linear: OPS-674
 
 **EDD: no** a dependency bump across nine repos; verified by each repo's
 `ci.sh` against the dev broker, then each deployed service rolled from a
@@ -47,7 +47,7 @@ its wiki domain. Order runs from no code change to the most.
 
 | # | Repo | Locked now | Base class | Code change | Deployed on | Changelog |
 |---|---|---|---|---|---|---|
-| 1 | gridworks-ear | 0.5.14 | ActorBase | none expected; rewrite the pin comment | `ear` box, two units (`ear`, `gnr-ear`) | `wiki/ear/` |
+| 1 | gridworks-ear | 0.7.3 (done 2026-12-01, `b4fe512`; both units rolled) | ActorBase | pin comment rewritten; no actor change needed | `ear` box, two units (`ear`, `gnr-ear`) | `wiki/ear/` |
 | 2 | gridworks-shovel | 0.5.17 | ActorBase | none expected | `rmqtap` | `wiki/shovel/` |
 | 3 | gridworks-journalkeeper | 0.6.0 | ActorBase | none expected | `gjk` | `wiki/gridworks-journalkeeper/` |
 | 4 | gridworks-alerter | 0.6.0 | Orchestrator | none expected | `alerts` | `wiki/gridworks-alerter/` |

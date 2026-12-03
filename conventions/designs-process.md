@@ -1,6 +1,6 @@
 # designs-process — the `designs/` lifecycle
 
-Status: Draft · Pass 0 · Updated 2026-11-21
+Status: Draft · Pass 0 · Updated 2026-12-01
 
 > What this is: how design-specs live in the wiki across all domains.
 > Companion: [`linear.md`](linear.md) for the Linear interface. Aggregated
@@ -299,9 +299,10 @@ across two).
 
 ### Hard rules
 
-1. **A design = one Linear *issue* in the Ops team, carrying the `design`
-   label.** Not a Project, not a Linear "epic" (the workspace uses
-   neither). The slug ↔ issue is a **bijection**: every
+1. **A design = one Linear *issue* in the Ops team, with the `design`
+   label.** A Project groups issues by theme and is never itself a
+   design; a design issue may belong to one. The slug ↔ issue is a
+   **bijection**: every
    `wiki/<domain>/designs/<slug>.md` (or `<slug>/` folder) corresponds to
    exactly one `design`-tagged issue, and vice versa. The `<slug>` is
    canonical — the issue **title MUST normalize to the slug** (lowercase →
