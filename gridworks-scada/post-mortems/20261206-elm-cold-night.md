@@ -1,6 +1,6 @@
 # Elm, the night of 2026-12-06: a cold house breaks its contract
 
-Status: Draft · Pass 0 · Updated 2026-12-07 · Linear: OPS-754
+Status: Draft · Pass 0 · Updated 2026-12-08 · Linear: OPS-754
 
 > post-mortem of the night elm went cold under a
 > dispatch contract, broke it, went to its oil-boiler backup and got no
@@ -10,7 +10,10 @@ Status: Draft · Pass 0 · Updated 2026-12-07 · Linear: OPS-754
 
 Done: elm's boiler is out of service in its layout (tlayouts `db3d835`,
 rolled 10:54), so a cold latch at elm now goes to `ColdOverride` and not
-to a boiler with no oil.
+to a boiler with no oil. On 2026-12-08 at 05:20 beech, elm, fir and oak
+went back to local control (`OperatorHold` true, tlayouts `69ba189`,
+"Back to LocalControl while we align RSWT estimates"), rolled by 05:25,
+and stay there until the RSWT question below is settled (OPS-765).
 
 To do, in order:
 
@@ -34,9 +37,12 @@ To do, in order:
    the local-control wake after a break, and a tier for a house that
    wants neither backup nor on-peak heat pump. "The service level
    question" below.
-5. **The RSWT zero-load anchor** (OPS-646): elm's quadratic never
-   answers below 100 °F. The break condition keeps the scada's buffer
-   rule; the anchor is what is wrong in it. "The two RSWTs" below.
+5. **Whose RSWT governs** (OPS-765, OPS-646, OPS-668): elm's quadratic
+   never answers below 100 °F, and the gap between it and the LTN's model
+   both kept the store from charging and broke the contract. Fixing the
+   anchor is the least of it; which model the ally's buffer tests and the
+   break condition read, and whether the LTN plans to it, is open and is
+   the decision that lifts the four-house hold. "The two RSWTs" below.
 6. **The pump calibration experiment and the oak flow pull**, for what
    they say about the meters. "Recovering a stone-cold system", steps.
 7. **The Nest-over-Matter test at chestnut** on the install trip: a
@@ -266,16 +272,35 @@ The LTN was keeping the tanks at what it believed was a comfortable
 margin while the scada judged them empty, and the LTN cannot see the
 scada's model.
 
+**The gap cost the store its charge before it broke the contract.** The
+leaf ally moves the heat pump from the buffer to the store only once the
+buffer's coldest layer is above the scada's forecast RSWT
+(`leaf_ally/house0/all_tanks.py` `engage_brain`, the `HpOnStoreOff`
+branch; `hydronic/house0.py` `is_buffer_full`). With that RSWT at 132 °F
+and buffer depths 2 and 3 near 105 °F, the test never passed during the
+22:00 and 23:00 contracts: the ally stayed in `HpOnStoreOff`, the
+4.2 kWh went into the buffer top, and the emitters drew it straight back
+out. By the LTN's model the buffer was full from the first minute and
+the energy it bought was for the store. The same disagreement that
+judged the buffer empty at 23:06 had already decided, an hour earlier,
+that no heat would reach the store.
+
 Two designs already name this seam. `heating-curve-two-models`
 (OPS-668) splits the one ops word into the two models the two readers
 actually run, and says they are allowed to disagree. `rswt-zero-load-anchor`
 (OPS-646) records that elm's quadratic never answers below 100 °F
 because its zero-load anchor is wrong. Neither decides whose RSWT the
-break condition should use. The position here is that the break
-condition keeps the scada's model, with the zero-load anchor fixed
-(OPS-646) and the house's own warm-up rate in its operational params
-("The service level question"); whether the LTN plans to the scada's
-threshold is the planning seam those two designs own.
+break condition should use, and neither decides whose RSWT the ally's
+buffer-full and buffer-empty tests should use. That is the open
+question, and it is why beech, elm, fir and oak are back in local
+control (OPS-765, "Aligning RSWT estimates"). The options on the table:
+the break condition and the ally keep the scada's model with the anchor
+fixed (OPS-646) and the LTN plans to the scada's threshold; or the ally
+reads the LTN's RSWT while under contract, so the plant and the plan
+agree; or the two words of OPS-668 make the disagreement explicit and
+each reader declares which it uses. The house's own warm-up rate in its
+operational params ("The service level question") is wanted under any
+of them. The hold lifts when one is chosen and rolled.
 
 Beside the RSWT, `usable-energy` read 0 Wh for the whole window with the
 store at 93 to 104 °F, so the store was empty by the scada's rule all
