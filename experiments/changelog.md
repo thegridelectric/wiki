@@ -6,7 +6,56 @@ the *why*.
 
 Newest at the top.
 
-<!-- pending commit -->
+## <!-- pending commit --> dev-sim on the jm/layout-lite-015 images; the tou-tariff-dashboard run (OPS-729)
+
+**Why.** The pod pins move to the branch images of the scada, the web
+backend and frontend, the journalkeeper at main (which reads 015) and
+tlayouts `f17ac7d`, so the four sim houses send `layout.lite` 015 with
+the Versant tariff. `2026-12-07-tou-tariff-dashboard/` is the record of
+the dashboard reader's dev run: the Thanksgiving bar met on a laptop
+stack against `tsdb_tap`, the axis title open.
+
+## 2026-12-07 — dev-sim: fill one bruce matrix per house, mode from its own params (`0e2997c`, jm/fill-per-house, OPS-741)
+
+**Why.** `flo_matrix.py` built both storage modes with one house's
+tuning, so the pod's BufferOnly twins asked the FLO for a matrix nobody
+had built: the twin's re-authored params set NumLayers 9 for BufferOnly
+and 27 for AllTanks, the layer count is in bruce's matrix key, and the
+loop produced a 27-layer BufferOnly matrix no house requests while the
+FLO refused beech2 and elm2 with NoMatrix. Now each house's matrix is
+built from its own operational params (`FamilyParams.SeasonalStorageMode`),
+`fill-bruce.sh` runs all four houses (Elm loads Beech's), and its header
+and the README give the measured cost: the 9-layer BufferOnly matrix
+(461 x 1890 states) takes minutes, the 27-layer AllTanks matrix
+(461 x 15876) hours at 24 to 70 s an action, and a matrix built elsewhere
+is copied in by name. The fixed fill loads all four in 9 s against a
+seeded volume. `fill-bruce.sh` takes every folder with an
+`operational-params.json` as a house, so a new twin needs no edit here.
+
+## 2026-12-06 — dev-sim pulls every image from GHCR and builds nothing (`36f22bb`, merge of jm/pod-pulls-images `af037f4`, PR #4, OPS-741)
+
+**Why.** Every service the pod runs now ships as an image its own repo
+builds and publishes, under one grammar
+(`ghcr.io/thegridelectric/<package>:<YYYYMMDD>__<short sha>`), so the
+pod's ten local Dockerfiles, `build.sh`, `build-scada-arm64.sh`,
+`package.sh` and `run-packaged.sh` go, and `pod.yaml` names a dated tag
+for every container. A pin is now a one-line edit whose commit is
+readable off the tag, and a box plays the pod from a clone of this repo
+with no service source, no build and no zip. `sources.txt` keeps the
+three repos `houses.sh` reads (tlayouts, grid-node-registry,
+gridworks-scada); the registry and scada lines equal their image
+commits and `run.sh` checks that. Two pins move with the switch: the
+scada from `0a7b58f` (a closed PR's commit) to main's `b7375e6`, which
+has the same flo.refusal fix, and the FLO to the gwflo image whose
+`BRUCE_COMMIT` is the bruce commit the pod already pinned.
+The first sim runs' folder, `2026-11-11-beech-sim-compose/`, moves
+whole to `archive/`: its findings are distilled (the terminalasset
+executor cites it as the simulated plant's verifying experiment, and
+the citation follows it), and its compose built the scada from the
+pod's `scada.Dockerfile`, so it now names no Dockerfile and builds from
+the scada repo's own. The dev-stack recipe loses its paragraph on that
+compose; `dev-sim/` is the one stack it describes.
+
 ## 2026-11-22 — Remove the stray fis-gate-battery and sieg-keep-ratio-map leftovers from the top level
 
 **Why.** The 2026-11-13 tidy moved both folders under `archive/`, but

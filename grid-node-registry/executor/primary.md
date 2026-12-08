@@ -1,6 +1,6 @@
 # grid-node-registry — spec (primary)
 
-Status: Draft · Pass 0 · Updated 2026-11-26
+Status: Draft · Pass 0 · Updated 2026-12-07
 
 > What this is: the faithful spec of the **Grid Node Registry** (`gnr`) — the
 > authoritative record of GridWorks GNodes, their geographic positions, and the
@@ -103,7 +103,11 @@ folder is `dev-universe/`. A test asserts the committed folder equals a
 fresh export (`tests/test_dev_universe_export.py`), so a seed change
 cannot merge without its export. A consumer copies the files it needs and
 records the registry commit beside the copy in
-`<copy-dir>/REGISTRY_COMMIT`. A refresh is a copy at the new commit plus
+`<copy-dir>/REGISTRY_COMMIT`: the price, weather and market maker repos
+each copy their one service record into `dev-universe/` and their image
+sets `G_NODE_PATH` to it; tlayouts copies the house records under
+`src/tlayouts/dev_universe/` and its generators look identity up by
+alias. A refresh is a copy at the new commit plus
 the new hash, and the consumer's own tests then say what the new ids
 broke. A consumer does not import the registry package and does not copy
 the id function with its domain tag, since each would be one more
@@ -157,6 +161,13 @@ root" GNode was an artifact of forcing it into one tree. A GNode is a **forest
 root** iff its alias-parent is the bare universe segment (there is no GNode there).
 Consequently `Logical` narrows to what it means — Scada + logical controllers — and
 never labels a universe root.
+
+Open on the dev seed: the supervisor alias (`d1.super` or `d1.super1`,
+and whether the seed has it); whether `willow` stays under keene as a
+Pending home now that `willow1` is under `ct.newhaven`; and where the
+`ta.deed` of a simulated asset is written. The deed is registrar
+business: until a d registrar runs, one script beside the export writes
+it, and a layout generator does not.
 
 ## Per-row Sema axioms (`g.node.gt` v005)
 
@@ -707,9 +718,8 @@ the write loop) a real broker by the layered suite:
   (`export_dev_universe`, the `gnr export-dev` command, the committed
   `dev-universe/` folder).
 - **The image** — `Dockerfile` and `.github/workflows/image.yml` publish
-  `ghcr.io/thegridelectric/grid-node-registry` on each push to main,
-  tagged by the full commit SHA. The package is public, so a stack that
-  runs the registry pulls it at a pinned commit with no login.
+  `ghcr.io/thegridelectric/gnr` to the grammar in the gwbase executor's
+  `service-images.md` "The grammar".
 - **`tests/`** — the layered harness (Layer 0 unit / Layer 1 real Postgres /
   Layer 2 real broker; `testcontainers` by default, `GNR_TEST_PG_URL` /
   `GNR_TEST_RABBIT_URL` opt-ins for already-running infra, self-skip

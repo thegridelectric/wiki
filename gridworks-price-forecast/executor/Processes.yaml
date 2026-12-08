@@ -15,7 +15,7 @@ data:
     Summary: >-
       The actor: watches ISO-NE for a posting, builds the forecast
       document when the kept one is stale, keeps it, and broadcasts it
-      once on the universe's broker.
+      on the universe's broker.
   - Name: api
     Summary: >-
       The read facade: serves a view of the kept document over HTTP and

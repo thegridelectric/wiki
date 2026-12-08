@@ -1,6 +1,6 @@
 # experiments — executor spec
 
-Status: Draft · Pass 0 · Updated 2026-11-22
+Status: Draft · Pass 0 · Updated 2026-12-06
 
 > What this is: the faithful-rebuild spec for the `experiments` repo —
 > how GridWorks experiment records are structured, semafied, and
@@ -108,6 +108,16 @@ behind them:
 Journal-DB creds live in `experiments/.env`; pulls run from a
 workstation, never a prod box. The sema CLI runs from the sema repo,
 not from experiments.
+
+The `dev-sim/` pod pulls every image `pod.yaml` names from GHCR at a
+pinned tag (`ghcr.io/thegridelectric/<package>:<YYYYMMDD>__<short sha>`)
+and builds nothing; a clone of the repo with no sibling checkout plays
+it. The house folders are committed, copied from `tlayouts` output at
+the commit `sources.txt` names. A gwbase service in the pod writes its
+actor log to a file in its XDG state home inside the container (the
+FLO's requests and answers: `podman exec sim-flo` on
+`/home/flo/.local/state/gridworks/flo/log/d1.flo.log`); its stdout has
+only startup lines.
 
 ## Open
 

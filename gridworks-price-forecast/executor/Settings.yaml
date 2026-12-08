@@ -32,6 +32,7 @@ data:
   - {Key: isone_location_id, Type: str, Default: "43790", Required: false}
   - {Key: isone_user, Type: str, Default: "", Required: true}
   - {Key: isone_api_pass, Type: SecretStr, Default: "", Required: true}
+  - {Key: announce_startup_delay_s, Type: int, Default: "", Required: true}
   - {Key: data_dir, Type: Path, Default: "~/.local/share/gridworks/price-forecast", Required: false}
   - {Key: ltn_route, Type: str, Default: /hw1-isone-me-versant-keene-ps/gw0-price-forecast, Required: false}
   - {Key: api_host, Type: str, Default: 127.0.0.1, Required: false}

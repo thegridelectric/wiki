@@ -22,6 +22,10 @@ Status: Verified · Pass 0 · Updated 2026-09-02 · Reviewed 2026-08-11@711a8cc 
   single time when minted, so the archive resolves an archived message
   against the record active at its time. There is no re-broadcast and
   no boot re-emission.
+- **No tick before the broker channel is up and the startup delay has
+  passed** (`announce_startup_delay_s`): the first emissions wait for a
+  journal that starts with the service to bind its queue. Nothing is
+  re-sent on a reconnect.
 - **A stream emits once when it becomes active, then on its grid.** On
   the first tick after the scheduler is built, a stream with no published
   state at or before the clock's now (a station or bundle just minted, an

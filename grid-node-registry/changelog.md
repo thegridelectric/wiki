@@ -10,6 +10,39 @@ git history.
 
 Newest at the top.
 
+## 2026-12-07 — Every branch publishes its image tag, each platform on its own runner (`06498b8`, squash of jm/docker-hygiene, PR #24, OPS-760)
+
+**Why:** `image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms
+in one job, arm64 under QEMU emulation and without a layer cache. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gnr:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-04 — The d1 seed has the Elm twins, elm1 and elm2 (`cd4c9d6`, OPS-741)
+
+**Why:** the dev simulation runs two Elm houses beside the two Beech
+ones, so the registry's `d1` seed issues GNodeIds for `elm1` and `elm2`
+(the house, its scada and its terminal asset each) and the dev-universe
+export has their records, which the pod's house folders copy.
+
+## 2026-12-03 — The image is gnr, tagged  <YYYYMMDD>__<short sha> (`384bbf2`, #23, on main)
+
+**Why.** Four GridWorks images were on GHCR under four naming schemes;
+the registry's was the repo name tagged by the full 40-hex sha, which no
+one can read or type. OPS-741 settles one grammar for every service
+image: the name is the Python package in the repo and the tag is
+`<YYYYMMDD>__<short sha>`, the commit's UTC date and seven hex, so a pin
+reads as a date and a commit and can be written before CI runs. The
+registry is the first of the published images to move:
+`ghcr.io/thegridelectric/gnr:20261126__3e9c863` is the form, the full
+sha stays inside the image as `org.opencontainers.image.revision`, and a
+local build takes the same tag with a `__dirty` suffix. The old
+`grid-node-registry` package keeps its tags until the simulated stack's
+pin moves.
+
 ## 2026-11-26 — The registry publishes its image; the twins are named for their variant; the first snapshot's delay is a setting (`3e9c863`, #21, on main)
 
 **Why.** The simulated stack ran no registry, so its journal's `g_nodes`

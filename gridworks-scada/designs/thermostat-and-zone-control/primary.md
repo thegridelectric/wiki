@@ -1,6 +1,20 @@
 # Zone circuits and the thermostat model
 
-Status: Draft · Pass 0 · Updated 2026-11-01 · Linear: OPS-532
+Status: Draft · Pass 0 · Updated 2026-12-07 · Linear: [OPS-757](https://linear.app/gridworks/issue/OPS-757)
+
+**EDD: yes** the deployed spruce line is the bench: a spoke is verified
+when the house shows the behaviour across a real heat call, with the
+cold watch and the frontend reading it.
+
+**▶ Active spoke: [`learned-setpoint.md`](learned-setpoint.md)**
+
+Spokes, in order:
+
+1. **learned-setpoint** — the learner moves from the end of a heat call
+   to its start; what the number is called and who adds to it.
+2. hold-a-circuit-off — the MVP below ("MVP first"), once the ops word
+   has a per-circuit hold.
+3. thermostat-chunk — sim thermostat, setpoint discovery, coverage.
 
 > What this is: how zones, zone-call circuits, thermostats, and their
 > relays are modeled in the layout, and the control model on top — the
@@ -196,7 +210,7 @@ holds ARE this state, informally; hack parity = commanding
 Bosses (LocalControl, the LTN↔Scada surface, admin) command
 GOVERNANCE, not postures. A homeowner's app is never a boss here: the
 LTN takes the setpoint on its own surface and commands governance
-([`../../conventions/command-surface.md`](../../conventions/command-surface.md) rule 7).
+([`../../../conventions/command-surface.md`](../../../conventions/command-surface.md) rule 7).
 The command is `SetGovernance`, of
 (circuit handle, event, `SetpointF?`), axiom: `SetpointF` present ⇔
 event is `SwitchToThermostatic`. Takeover works uniformly on every
@@ -209,6 +223,11 @@ critical zone served by two circuits gives the guarantee redundancy
 for free.
 
 ## Setpoint belief — no number when Unknown
+
+*The learned-setpoint spoke revisits this section: a learner that reads
+the start of the call has no suspect phases, so the belief collapses to
+"a value once a call has started, none before". The text below is the
+end-of-call model it replaces.*
 
 A `Learned` circuit's setpoint is a BELIEF, never a bare number: the
 pair (`SetpointPhase`, `Value?`) with the axiom **`Phase = Unknown` ⇔

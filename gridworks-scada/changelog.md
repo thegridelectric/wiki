@@ -10,6 +10,67 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-04 — Fixing several issues discovered after Elm failure (`b7375e62`, PR #650, OPS-727 and OPS-728)
+
+**Why.** The Nov 27 night at elm (OPS-727) found a leaf ally that could
+not wake on a `gw.house0.no.sieg` layout, a `FloRefusal` copied to the
+scada that stopped the proactor, and a stores-empty judgment reading
+temperatures only the controllers refreshed (OPS-728). The ally's
+keep-as-is relay set is conditioned on the layout having a sieg loop,
+in both House0 allies, with a test on the hazel no-sieg fixture; the
+scada has a case for `FloRefusal` and a test that it does not raise;
+`ScadaData.record_latest` is the only writer of latest channel values,
+so the cold judgment and the store temperatures read what the sensors
+last said; and the actor-exception path sends a Warning glitch.
+
+## 2026-12-07 — Each platform builds on its own runner, with a layer cache (`7c4a697e`, jm/layout-lite-015, OPS-729)
+
+**Why:** the image built both platforms in one job, arm64 under QEMU
+emulation and without a layer cache, so every push redid the full
+install. `image.yml` now builds each platform natively on its own runner
+(GitHub's arm runner is free for a public repo), caches layers per
+platform in the Actions cache, and merges the two digests into one
+manifest list under the commit's tag.
+
+## 2026-12-07 — Every branch publishes its image tag; latest follows main (`aca32eea`, jm/layout-lite-015, OPS-729)
+
+**Why:** the simulated stack in `experiments/dev-sim` runs pulled images
+only, and `image.yml` built them from `main` alone, so an experiment
+could not run unmerged code on the pod and the EDD order (experiment,
+then merge) was unreachable. A push to any branch now publishes
+`ghcr.io/thegridelectric/scada:<YYYYMMDD>__<short sha>` for the branch
+commit, and `latest` moves only on `main`, so a pod pin can name a
+branch commit and the experiment's record is the PR's evidence.
+
+## 2026-12-03 — The scada publishes its image as scada, with the LTN as a second command (`66f718cf0`, jm/ghcr-image, OPS-741)
+
+**Why:** the simulated stack built the scada from a sibling checkout with
+a Dockerfile kept in `experiments/dev-sim`, and the pod's `ltn1` and
+`ltn2` ran the same image. The repo now owns it: a `Dockerfile` whose
+entrypoint is `gws` (`run` by default, `ltn run` for the MQTT-side LTN),
+a `.dockerignore` that admits only what the Dockerfile copies, and
+`image.yml`, which pushes `ghcr.io/thegridelectric/scada:<YYYYMMDD>__<short sha>`
+and `latest` for amd64 and arm64 on each push to `main`. The runtime
+stage keeps the two protocol packages beside the venv because the lock
+installs them editable. The Pi driver group is not installed; the image
+is for a simulated plant.
+
+## 2026-12-03 — The LTN contract handler drops its hand-copied on-peak test (`6357f9246`, jm/price-stages, OPS-684)
+
+**Why:** the fuel-substitution rule left with the price-stages rebuild and
+its `is_onpeak` (weekday hours 7 to 11 and 16 to 19, no holidays) stayed
+behind with no caller. It was the one on-peak reader in the scada that did
+not go through `tou_schedule.py` on the ops word's tariff.
+
+## 2026-12-03 — A holiday shifted across the year end is read as one (`52324855b`, jm/layout-lite-015, OPS-729)
+
+`tou_schedule.schedule_day` looked a holiday up in the set of the day's
+own year. The observance shift can move a holiday across the year end: a
+Saturday New Year's Day under SaturdayToFridaySundayToMonday is billed on
+the Friday before, a date the previous year's set misses. The set now
+spans the years on either side of the day. Found while the alerter's
+mirror of this reader was written.
+
 ## 2026-12-01 — The scada units turn on Python's faulthandler (`4f2ea9ff`, squash of jm/scada-heap-abort, PR #648, OPS-736)
 
 **Why.** fir (2026-11-24) and elm (2026-12-01) each lost the scada to
@@ -35,7 +96,7 @@ keys into place (`gwproactor_test.certs.copy_keys`), which CI generates
 from its test CA. Reproduced locally with
 `GWPROACTOR_TEST_DOTENV_PATH=tests/config/.env-ci` before the fix.
 
-## 2026-12-01 — layout.lite 015: the scada speaks residential.tou.tariff (`dc684ac9`, jm/layout-lite-015, OPS-729)
+## 2026-12-03 — layout.lite 015: the scada speaks residential.tou.tariff (`41f678c9`, jm/layout-lite-015, OPS-729)
 
 **Why.** The tariff the layout stated, `gw.tou.tariff` 000, had the
 on-peak windows and nothing else, so the scada knew no holidays: it ran
@@ -43,7 +104,8 @@ the heat pump's on-peak rules on Thanksgiving. `residential.tou.tariff`
 000 states the periods as a ladder, the seasons, the delivery prices,
 the holidays as date rules with the observance and the day a holiday is
 read as, and the sheet's provenance. The snapshot is regenerated from
-sema f127e90 with the closure allowed as staging; the twins are
+sema ce2ec76, where the closure and `layout.lite` 015 are published, so
+none of them is on the seed's `staging.allow`; the twins are
 hand-written with every axiom as a `check_axiom_n` and a refusing test
 per clause; `layout.lite` moves to 015 and the operational params point
 `Tariff` at the new word, with the four fixtures on the Versant A-1
@@ -54,8 +116,8 @@ windows of `HolidayReadAs`, shifted by the observance rule. The actor's
 read it, so the machine's hardcoded 5, 6, 14 and 15 o'clock hours are
 gone: a window two hours ahead on the tariff is what makes the buffer
 check run, and a holiday or weekend has none. No house rolls to 015
-until the closure promotes: the journalkeeper, gateway and api hold
-published words only and would drop the layout.
+until the journalkeeper, gateway and api hold 015: they hold published
+words only and would drop the layout.
 
 ## 2026-12-01 — The LTN's zone is the tariff's zone (`f5540625`, squash of jm/ltn-zone-from-tariff, PR #647, OPS-729)
 

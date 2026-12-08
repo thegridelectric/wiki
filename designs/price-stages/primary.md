@@ -1,6 +1,6 @@
 # Price stages
 
-Status: Accepted · Pass 1 · Updated 2026-11-21 · Linear: OPS-684
+Status: Accepted · Pass 1 · Updated 2026-12-03 · Linear: OPS-684
 
 **EDD: yes** for a window that spans a weekday on-peak start, the journal
 shows the MarketMaker's `Provisional` price for the slot within 5 s of
@@ -139,7 +139,14 @@ at an on-peak boundary.
   non-electric backup state stays with nothing entering it from a
   contract. When fuel substitution returns it is an operational
   parameter of the house, with a COP-aware comparison against the served
-  tariff, and the contract gains the flag then.
+  tariff, and the contract gains the flag then. The rule's hand-copied
+  on-peak test in the LTN's contract handler (weekday hours 7 to 11 and
+  16 to 19, no holidays) goes with it: the scada's one on-peak reader is
+  `tou_schedule.py`, on the ops word's tariff. Each house's `.env` on
+  the `ltn` box still has `LTN_FUEL_SUBSTITUTION` and, on five of six,
+  `LTN_FUEL_SUB_USD_PER_MWH`; the settings class ignores unknown keys, so
+  the lines are stale and harmless until the roll, when they come out
+  and the removal is noted in the box's instance-README.
 - **The slot stays on the clock hour.** Everything it settles against
   is on the clock hour: ISO-NE's hourly LMP and the tariff's periods.
   The honest statement is when the slot's price is known, not a shifted

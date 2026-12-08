@@ -1,10 +1,51 @@
 # FLO changelog
 
-Status: Accepted · Pass 0 · Updated 2026-11-23
+Status: Accepted · Pass 0 · Updated 2026-12-06
 
 > What this is: one entry per code-repo commit in the FLO domain
 > (`optimal-flexibility` for the bruce optimizer; the FLO service repo when
 > it exists). Git is the what; this file is the why.
+
+## 2026-12-07 · gridworks-flo · Every branch publishes its image tag, each platform on its own runner (`35ad350`, squash of jm/docker-hygiene, PR #14, OPS-760)
+
+**Why:** `image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms in one job, arm64 under
+QEMU emulation and without a layer cache; bruce is checked out into each
+platform's build as before. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gwflo:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-06 · gridworks-flo · The image's bruce is the drawn-layers commit (`48d4772`, squash of jm/bruce-drawn-layers, PR #13, OPS-741)
+
+**Why.** `BRUCE_COMMIT` moves from `3410c61`, a commit on the
+`jm/overhanging-prediction` branch, to `9e93c6c` on bruce `main`, the
+commit the dev-sim pod pins: Olly's halving of the buffer-only run time
+(optimal-flexibility #15), with the overhanging-prediction fix and the
+heat-pump mode tracking that reached `main` before it. The pod moves
+from a locally built FLO image to the published `gwflo`, and the pulled
+image has to run the same bruce the pod ran, so this bump comes first
+and the pod pins the image this commit publishes.
+
+## 2026-12-03 · gridworks-flo · The FLO publishes to GHCR as gwflo (`0e414a1`, squash of jm/ghcr-image, PR #12, OPS-741)
+
+**Why.** The repo gains a `Dockerfile`, a `.dockerignore`, `image.yml`
+and `BRUCE_COMMIT`, so the FLO ships as an image its own repo builds: on
+each push to `main` that changes the code, the lock, the bruce pin or the
+image files, for linux/amd64 and linux/arm64, pushed to
+`ghcr.io/thegridelectric/gwflo` as `<YYYYMMDD>__<short sha>` and
+`latest`, with the full sha in `org.opencontainers.image.revision`. The
+image is the sim pod's `flo.Dockerfile` moved home: the two checkouts
+side by side under `/src`, bruce editable with its `.git`, so every
+recommendation records bruce's commit. `BRUCE_COMMIT` is the one new
+fact: the full sha of `thdfw/optimal-flexibility` the workflow checks
+out as the second build context, so the image is a function of the flo
+commit alone and a rebuild of the same commit gets the same bruce. It
+starts at `3410c61`, the commit the sim pod pins today. The pod keeps
+building from source until every image exists and all its pins move at
+once.
 
 ## 2026-11-25 · optimal-flexibility · fix issue where a discharge can predict one layer more than the tank has (`3410c61`, jm/overhanging-prediction, OPS-716)
 

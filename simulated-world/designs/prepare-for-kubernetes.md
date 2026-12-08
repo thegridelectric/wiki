@@ -1,6 +1,6 @@
 # Prepare for Kubernetes
 
-Status: Draft · Pass 0 · Updated 2026-12-01 · Linear: OPS-676
+Status: Draft · Pass 0 · Updated 2026-12-07 · Linear: OPS-676
 
 **EDD: no** a deployment-shape change; verified by the first service
 running as two copies with two identities, each seen connecting through
@@ -44,6 +44,10 @@ where the replica questions can be worked without touching the tree:
   auto-delete queue it declares itself, so a reboot loses the gap for
   that consumer. Two copies cover each other's gaps. The queue stays
   ephemeral; see "Queues stay ephemeral".
+- **Image base.** The ear's image moves to the Debian 13 (trixie)
+  Python image, whose OpenSSL 3.5 offers the post-quantum hybrid key
+  exchange group, so the containerized ear is also the first client of
+  OPS-742's Step 3. Decided 2026-12-07.
 
 ## Decisions
 
@@ -78,13 +82,14 @@ what this design changes.
 
 - **Registry.** `ghcr.io/thegridelectric/<name>`, public, built by the
   repo's own `image.yml` on each push to `main`, for amd64 and arm64.
-- **Tags.** Two: `latest`, and `<commit date>-<short sha>`
-  (`2026-12-01-4903e7a`, ISO date, seven hex). The pin is the dated
-  tag. The date is the commit's, so the tag is a function of the commit
-  alone: it sorts, it reads, it can be written down before CI runs, and
-  a rebuild of one commit gives one tag.
+- **Tags.** Two: `latest`, and `<YYYYMMDD>__<short sha>`
+  (`20261126__3e9c863`, the commit's UTC date, seven hex, two
+  underscores as the vhost grammar uses). The pin is the dated tag. The
+  date is the commit's, so the tag is a function of the commit alone: it
+  sorts, it reads, it can be written down before CI runs, and a rebuild
+  of one commit gives one tag.
 - **No published build from a dirty tree.** CI builds from a checkout.
-  A laptop build is `<name>:<commit date>-<short sha>-dirty` with no
+  A laptop build is `<name>:<YYYYMMDD>__<short sha>__dirty` with no
   registry prefix, so it cannot be pushed by mistake and `docker image
   ls` says what it came from.
 - **Settings in the environment, state on a volume.** No `.env` or
@@ -92,12 +97,12 @@ what this design changes.
   variables, secrets are environment variables too, and the XDG data and
   state homes point at one mounted `/data`.
 
-Open: whether `<name>` is the repo name (`grid-node-registry`,
-`gridworks-ear`) or the service's short name (`gnr`, `ear`, as
-`service_name` already spells it). The ear's first image and the
-registry's `image.yml` follow the decision; the dev broker image
-`dev-rabbit` keeps its `chaos__<sha>__<date>` tags until it is rebuilt
-to this grammar.
+`<name>` is the Python package name in the repo (`gnr`, `gear`, `gwmm`),
+decided 2026-12-03. Bringing the four published images (`dev-rabbit`,
+the registry, the market maker, the ear) and the rest of the pod to this
+grammar is OPS-741, which also resolves the names of the images with no
+single package (the dev broker, the scada, the web backend, the
+frontend).
 
 ## Queues stay ephemeral
 
@@ -148,6 +153,20 @@ eventstore stays the record of truth; the journal stays a projection.
   box) with a machine config kept in git. The experiment that informs
   the choice is the sim pod's `pod.yaml` on a laptop Talos cluster and
   on k3s, side by side.
+- **Talos on the pis.** The fleet's only board is the Raspberry Pi 4.
+  Talos publishes an arm64 SD-card image for it (`rpi_generic`, "only
+  been officialy tested on the Raspberry Pi 4", community tested on a
+  Compute Module 4; the Pi 5 is not mentioned;
+  <https://docs.siderolabs.com/talos/v1.12/platform-specific-installations/single-board-computers/rpi_generic>,
+  read 2026-12-07). A Talos pi has no login; the scada would be a pod on
+  a single-node cluster, and Talos keeps its own A/B system partitions
+  with rollback. The scada card image planned for January 2027 is a
+  Debian-family OS with Podman and two root slots under the Pi 4
+  firmware's `autoboot.txt` and `tryboot`, the stage 1 shape. Whether a
+  Talos image shares a card with a second OS at all (it writes its own
+  partition layout) is an experiment on a bench Pi 4, not a fact; and
+  once the card is Talos its own rollback does the dual-boot's job. The
+  choice between the two shapes for January is open.
 
 ## Plan
 

@@ -49,8 +49,10 @@ data:
       price, or the latest posted price at the same hour of the day
       where none is posted, plus the tariff's delivery for the hour. The
       document gets a fresh identity and is written with its basis by
-      atomic replace, the document last, then broadcast once on the
-      actor's mic under the market's radio channel.
+      atomic replace, the document last, then broadcast on the actor's
+      mic under the market's radio channel once the broker channel is up
+      and the startup delay has passed; a start that finds a kept
+      document broadcasts it the same way.
   - Name: facade
     Process: api
     Summary: >-

@@ -4,6 +4,61 @@ One entry per commit in `thegridelectric/gridworks-alerter`,
 `thegridelectric/gridworks-alerts` and `thegridelectric/gridworks-alert-manager`
 (git = the what, this = the why).
 
+## 2026-12-07 — gwalert ignores spruce (pending commit, jm/ignore-spruce, gridworks-alerts)
+<!-- pending commit -->
+
+**Why:** spruce is not to page Opsgenie for now. The alerter's silence is
+the box's silences file, which took `hw1.isone.me.versant.keene.spruce.ta`
+beside elm on 2026-12-07 at 20:00 ET and re-read it within the tick
+(`gw.hack.alert.silences: 2 house(s) silenced`). gwalert has no silence
+file: its ignore list is the constant in `AlertGenerator.__init__`, and
+an ignored house is dropped at ingest so none of its detectors run.
+Spruce joins moss and orange there. The `TODO` to move the list to the
+`.env` stands; this change does not take it up.
+
+## 2026-12-07 — gwalert drops its zone-below-setpoint detector (`7c25535`, gridworks-alerts, OPS-602)
+
+`check_zone_below_setpoint`, its per-house temperature-role table and its
+tests go. The scada's cold watch is the detector for a cold critical
+zone: `critical-zone-cold` is a Critical glitch, judged against a
+setpoint the scada keeps itself, and at a `Learned` zone only while the
+thermostat is calling. gwalert read the setpoint channel's latest sample
+as current, which at a learned zone is the value the scada withdrew when
+it suspected the thermostat was moved. The two pages of the night of
+2026-12-06 were that: spruce zone2 paged on a 73 F setpoint the renters
+had turned down (the scada went to SuspectZoneAboveSetpoint at 22:36 ET
+and stopped emitting), and elm paged a true cold zone the scada had
+already paged twice (`critical-zone-cold` 23:06, `still-cold-in-backup`
+00:08). The detector-port's zone-below-setpoint spoke is therefore not a
+port: the critical-glitch spoke relays the scada's word.
+
+## 2026-12-03 — HpRunningOnpeak reads the tariff's holidays; the alerter reads the two latest layout.lite versions (`33b759e`, gridworks-alerter, OPS-602 and OPS-729)
+
+`HpRunningOnpeak` is the port of gwalert's on-peak detector, the one that
+paged on Thanksgiving 2026. It reads the heat pump's power channels named
+in the house's layout (`hp-odu-pwr`, `hp-idu-pwr`; a monobloc names the
+outdoor unit alone) and the `OnPeak` windows of the tariff the layout
+states, through `tou_schedule.py`, the alerter's mirror of the scada's
+reader: a holiday takes the windows of `HolidayReadAs` after the
+observance shift, so a weekday holiday has no on-peak and never fires.
+The alert raises when the latest reading inside a window, past the
+two-minute grace at its start, is at or above `hp_on_kw`, and resolves
+when the reading drops below or the window ends. A house whose layout is
+014, or names no heat pump power channel, is left alone. One reader
+difference from the scada's `tou_schedule.py`: the holiday set spans the
+years on either side of the day, since the observance shift can move a
+Saturday New Year's Day onto the Friday before.
+
+`layout.lite` is pinned at 014 and 015 instead of the bare latest
+published version, so the alerter reads every house while a rollout moves
+through the scadas; the store and the actor keep a 014 layout by its own
+class. The snapshot regenerates at sema `53cc1c3`.
+
+## 2026-12-03 — gwalert drops its on-peak detector (`eeddfe2`, gridworks-alerts, OPS-602)
+
+`check_hp_on_during_onpeak` and its fixed weekday hour list go: the kind
+is on the alerter, read from the tariff.
+
 ## 2026-11-26 — gwalert does not run the hp_onpeak check (`8afe035`, gridworks-alerts)
 
 The legacy detector's loop skips `check_hp_on_during_onpeak`; the

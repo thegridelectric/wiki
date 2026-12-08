@@ -109,7 +109,7 @@ device every CT node depends on.
   ranking of that path is
   [`../gridworks-scada/executor/sensing-hierarchy.md`](../gridworks-scada/executor/sensing-hierarchy.md).
 - **Energy, not just power.** The eGauge keeps cumulative registers that
-  are not read yet; `elm-energy-metering` (OPS-642) makes a cycle's
+  are not read yet; `egauge-energy-channels` (OPS-642) makes a cycle's
   watt-hours a journal fact. Heat energy comes from the BTU picos
   ([`../gridworks-pico/`](../gridworks-pico/)).
 - **The vocabulary** is sema: `power.watts`, `electric.meter.component.gt`

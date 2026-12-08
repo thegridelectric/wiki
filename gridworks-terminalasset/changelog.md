@@ -12,6 +12,45 @@ Newest at the top.
 
 ---
 
+## 2026-12-07 — Every branch publishes its image tag; latest follows dev (`ef4332c`, jm/docker-hygiene, PR #11, OPS-760)
+
+**Why:** `image.yml` built from `dev` alone, so an experiment on the
+simulated stack could not pin unmerged code. The two-runner build this repo already had
+gains the per-platform layer cache, current action majors, timeouts and
+the guard on `latest`. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gwta:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is dev's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-03 — Each architecture builds the plant image on its own runner (`ec8f015`, squash of jm/ghcr-image-native-arm, PR #10, OPS-741)
+
+The first run of `image.yml` (`7afad94`) failed on the arm64 side: the
+OpenModelica compiler under QEMU builds the FMU's shared object but
+CMake's install step cannot resolve its runtime dependencies (`libc.so.6`,
+`libm.so.6`) under emulation, so `omc` reports a failed build. The amd64
+side finished in under a minute. The workflow now runs one build job per
+architecture on a runner of that architecture, `ubuntu-latest` and
+`ubuntu-24.04-arm`, each pushing its image by digest, and a third job
+assembles the two digests into the multi-arch manifest under the `latest`
+and dated tags. The tags and labels are unchanged.
+
+## 2026-12-03 — The plant image publishes to GHCR as gwta (`7afad94`, squash of jm/ghcr-image, PR #9, OPS-741)
+
+The repo's `Dockerfile` already built the plant image with both FMUs;
+what it lacked was a published copy. `image.yml` builds it on each push
+to `dev` that changes the code, the Modelica, the lock or the image
+files, for linux/amd64 and linux/arm64, and pushes it to
+`ghcr.io/thegridelectric/gwta` as `<YYYYMMDD>__<short sha>` and
+`latest`, with the full sha in `org.opencontainers.image.revision`. Each
+architecture compiles its own FMUs inside the build, since an FMU's
+binary is for the processor it was built on; the arm64 side runs under
+QEMU on the amd64 runner. The Dockerfile's header and the README's "The
+image" section name the published image and the `__dirty` local tag.
+The sim pod keeps building from source until every image exists and
+all its pins move at once.
+
 ## 2026-11-30 — Improve robustness and clarity
 
 `7793bec`, on `dev`, the last commit of PR 6 (OPS-721; the PR merged

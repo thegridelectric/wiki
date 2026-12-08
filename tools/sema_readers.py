@@ -95,6 +95,13 @@ def default_ref(repo: Path) -> str | None:
     for name in ("origin/main", "origin/master", "origin/dev"):
         if git(repo, "rev-parse", "--verify", "--quiet", name).strip():
             return name
+    # A repo with no default branch yet (unpublished, one working branch):
+    # read the branch it is on, as pushed when origin has it.
+    current = git(repo, "branch", "--show-current").strip()
+    if current:
+        for name in (f"origin/{current}", current):
+            if git(repo, "rev-parse", "--verify", "--quiet", name).strip():
+                return name
     return None
 
 

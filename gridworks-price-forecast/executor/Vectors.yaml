@@ -42,6 +42,7 @@ data:
   - {Concern: document, Idx: 5, Kind: trace, Clause: "2a", Path: ""}
   - {Concern: document, Idx: 6, Kind: trace, Clause: "2b", Path: "traces/2026-11-14-keene-first-posting"}
   - {Concern: document, Idx: 7, Kind: trace, Clause: "2c", Path: "traces/2026-11-14-keene-first-posting"}
+  - {Concern: document, Idx: 8, Kind: trace, Clause: "2d", Path: ""}
   - {Concern: facade, Idx: 1, Kind: trace, Clause: "1a", Path: ""}
   - {Concern: facade, Idx: 2, Kind: counterexample, Clause: "1b", Path: ""}
   - {Concern: facade, Idx: 3, Kind: trace, Clause: "1c", Path: ""}

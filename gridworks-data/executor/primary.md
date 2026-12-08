@@ -6,7 +6,7 @@ the roles that access it, the alembic-managed migration story, and the
 boundary application services see (a database URL + a small set of
 SQLAlchemy model classes).
 
-> Status: Draft · Pass 0 · Updated 2026-10-27
+> Status: Draft · Pass 0 · Updated 2026-12-03
 >
 > Acceptable-minimum bootstrap. Items marked "Open" are unwritten on
 > purpose; raise them when a real decision arrives.
@@ -126,7 +126,12 @@ Notable today:
   terminal_asset_alias, display_name, unit, unit_type, channel_type,
   deactivated_date, channel_id UUID nullable)`. `channel_id` is the
   layout's channel Id verbatim for a data or derived channel and NULL
-  for a pseudo row; `id` is a surrogate. Note: schema differs from the legacy
+  for a pseudo row; `id` is a surrogate. A channel whose layout renamed
+  it has several rows with one `channel_id`, and that column is the key
+  a reader joins to follow the channel across layout changes
+  (`wiki/experiments/executor/journal-db-access.md` "Following a channel
+  across layout changes"); `readings.channel_id` references the
+  surrogate `id`. Note: schema differs from the legacy
   `gridworks-journalkeeper/src/gjk/models/data_channel.py`
   (`DataChannelSql`) — `about_node_name`, `captured_by_node_name`,
   `telemetry_name`, `start_s`, `in_power_metering` do not survive here.

@@ -10,7 +10,44 @@ repo's git history.
 
 Newest at the top.
 
-## 2026-12-01 — The gens state the Versant A-1 tariff as residential.tou.tariff (`b668535`, jm/layout-lite-015, OPS-729)
+## 2026-12-07 — Adding elm1 and elm2 (`f17ac7d`, jm/layout-lite-015, OPS-729)
+
+**Why.** The branch forked before the elm sims merged on main, so
+`output/elm1-sim/` and `elm2-sim/` did not exist on it and the dev-sim
+pod could not build its elm houses from the branch. After the merge
+below, `sim_gen.py elm1` and `elm2` regenerated them with the scada
+venv's python: the Versant A-1 tariff as `residential.tou.tariff` in
+the ops params, and the boiler out of service as main's elm gen states.
+
+## 2026-12-07 — Merge branch 'main' into jm/layout-lite-015 (`0c7ff63`, OPS-729)
+
+**Why.** Brings the elm sims and the elm boiler change onto the tariff
+branch so one commit of tlayouts serves the dev-sim pod on
+`jm/layout-lite-015`. Clean merge, no conflicts.
+
+## 2026-12-07 — elm boiler out of service (`d4565df`, on main; the refreshed `elm.uploaded.json`)
+
+**Why.** `elm_gen.py` refetches the pi's running layout into
+`output/elm/elm.uploaded.json` as its id source. After the roll that
+set the boiler out of service, the copy reads `InService: false`; this
+commits the refreshed copy so the committed cache matches the pi.
+
+## 2026-12-07 — elm boiler out of service (`db3d835`, on main)
+
+**Why.** On the night of 2026-12-06 elm went cold under a dispatch
+contract, latched `ServiceContractBroken`, and its local control went
+to `InBackup`, which hands the heat pump to the tank aquastat and
+switches the aquastat to the oil boiler. The boiler delivered nothing:
+`oil-boiler-pwr` read 0 W all night and has not read above 2 W in
+thirty days. The layout said the boiler was in service and the ops
+word said to use it when cold, so the gen now states what the plant
+does: `boiler_backup(in_service=False)` and
+`uses_backup_when_cold=False`. A cold latch at elm now takes the
+house to `ColdOverride`, the heat pump through the peak with the
+tariff set aside. The roll that installed this pair also cleared the
+latch; the post-mortem is in the scada wiki under `post-mortems/`.
+
+## 2026-12-03 — The gens state the Versant A-1 tariff as residential.tou.tariff (`b04997e`, jm/layout-lite-015, OPS-729)
 
 **Why.** Every house on the Versant Home Eco rate is billed on one
 sheet, so the tariff is one instance, `VERSANT_A1_HOME_ECO_BONUS` in
@@ -19,7 +56,7 @@ the windows. The instance states the periods, seasons, delivery
 prices, holidays and provenance from pages 6.1.1 and 6.1.2 of the
 2026-07-01 sheet; `HolidayObservance` is `Unknown` until Versant says
 how a weekend holiday is observed. The snapshot is regenerated from
-sema f127e90 with the tariff closure allowed as staging, and every
+sema ce2ec76, where the tariff closure is published, and every
 committed operational-params output is regenerated. `spruce.uploaded.json`
 is left as committed: the gen's output differs from it on an unrelated
 CtAdc block, and that is its own question.

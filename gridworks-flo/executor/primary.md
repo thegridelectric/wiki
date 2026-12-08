@@ -1,6 +1,6 @@
 # FLO — the house optimizer
 
-Status: Draft · Pass 0 · Updated 2026-11-14
+Status: Draft · Pass 0 · Updated 2026-12-06
 
 > What this is: the rebuild spec hub for the FLO (Forward-Looking
 > Optimizer), the per-house bid optimizer. It runs as the `hw1.flo`
@@ -64,8 +64,18 @@ One request, one reply, no state on the service between them.
   loads a cached transition matrix per plant shape from
   `~/.config/bruce/graph_optimizer/`; a request whose shape has none is
   refused (`NoMatrix`). Matrices are generated as a separate step and
-  placed on the box: a cold generation on one core takes minutes for a
-  one-tank shape and hours for the three-tank shape.
+  placed on the box. A cold generation is one pass per action over
+  every state, on one core: the Beech shape at the fleet's 27 layers
+  (`AllTanks`) is 461 actions over 15,876 states, and an action is 24 s
+  on the flo box, 46 s on a laptop and 70 s on a sim box, so that
+  matrix is three to nine hours; the 9-layer `BufferOnly` matrix is 461
+  actions over 1,890 states and minutes
+  (`experiments/dev-sim/fill-bruce.sh` is the generator). The file is
+  named by a hash of the plant shape and the layer count, so a house's
+  mode picks its matrix, and a matrix built once is copied to every machine
+  that serves the shape (the flo box holds the fleet's; the dev-sim
+  volume is seeded from it) and is never rebuilt where the hash
+  matches.
 
 ## Invariants
 
@@ -142,6 +152,27 @@ One request, one reply, no state on the service between them.
 
 ## Open
 
+- **A FLO run is minutes, and the LTN's hour is shaped around it.** The
+  journal's `flo.params` to `flo.recommendation` gap per house, on the
+  flo box (two cores, `GWFLO_WORKERS=2`, `GWFLO_REPLY_DEADLINE_S=240`):
+
+  | fleet tuning | bruce | answer, daily average | worst |
+  |---|---|---|---|
+  | `BufferOnly`, 9 layers (to 2026-11-23) | `0b51fc9` | 9 to 16 s | 28 s |
+  | `AllTanks`, 27 layers (from 2026-11-24) | `0b51fc9`, `75d8439` | 84 to 392 s | 18 answers past 150 s and 4 past the 240 s deadline on 2026-11-27 |
+  | `AllTanks`, 27 layers | `9e93c6c` | 55 to 71 s | 110 s |
+
+  The LTN asks 300 s before the slot (`LTN_BID_LEAD_S`, raised from
+  180 on 2026-11-27, the day the deadline was missed) and bids its
+  fallback at the deadline. A bid built on a store measured five
+  minutes before the hour is a worse bid, and a run that cannot fit
+  inside a minute cannot serve a shorter market slot. The target is a
+  run well under a minute at the fleet's tuning, with the bid lead
+  brought back down behind it. `9e93c6c` (optimal-flexibility #15)
+  computes the per-node terms once instead of per edge and is separate
+  from the array-form graph, OPS-655, which is the larger cut still
+  open; the hours of matrix generation per shape and mode are the same
+  cost at deployment time.
 - The matrix seam as a sema word, a manifest beside each cached array
   ([OPS-656](https://linear.app/gridworks/issue/OPS-656)).
 - The graph as arrays in bruce, which takes the largest build from

@@ -58,7 +58,10 @@ those requirements get tested without a house.
    recorded week, a shifted week, a synthetic spike. Whether that is a
    replay mode in each service, a sim source behind the same word, or a
    separate feed author, is its own half of this design and comes after
-   the house half.
+   the house half. That half is the simulated-world exploration
+   `coordinated-signals-and-simulated-time.md`: one scenario for the
+   three services, on the time coordinator's clock, built by OPS-762,
+   OPS-763 and OPS-764.
 7. **Who else uses it?** If a teammate sets up a run to reproduce a field
    fault, the surface has to say what it set in words the fleet uses.
 

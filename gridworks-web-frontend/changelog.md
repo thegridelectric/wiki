@@ -10,6 +10,74 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-07 — Each platform builds on its own runner, with a layer cache (`f41ac5a`, jm/layout-lite-015, OPS-729)
+
+**Why:** the image built both platforms in one job, arm64 under QEMU
+emulation and without a layer cache, so every push redid the full
+install and the frontend's `npm ci` took ten minutes a run; its Dockerfile also chowned the whole module tree after the install, which now installs as `node` from the start. `image.yml` now builds each platform natively on its own
+runner (GitHub's arm runner is free for a public repo), caches layers per
+platform in the Actions cache, and merges the two digests into one
+manifest list under the commit's tag.
+
+## 2026-12-07 — Every branch publishes its image tag; latest follows main (`8433f85`, jm/layout-lite-015, OPS-729)
+
+**Why:** the simulated stack in `experiments/dev-sim` runs pulled images
+only, and `image.yml` built them from `main` alone, so an experiment
+could not run unmerged code on the pod and the EDD order (experiment,
+then merge) was unreachable. A push to any branch now publishes
+`ghcr.io/thegridelectric/web-frontend-dev:<YYYYMMDD>__<short sha>` for the branch
+commit, and `latest` moves only on `main`, so a pod pin can name a
+branch commit and the experiment's record is the PR's evidence.
+
+## 2026-12-03 — The frontend publishes its dev server as web-frontend-dev (`4d41fdc`, jm/ghcr-image, OPS-741)
+
+**Why:** the simulated stack built the frontend from a sibling checkout
+with a Dockerfile kept in `experiments/dev-sim`. The repo now owns the
+image: a `Dockerfile` that runs vite's dev server on 5173 on every
+interface, a `.dockerignore` that admits only what the Dockerfile
+copies, and `image.yml`, which pushes
+`ghcr.io/thegridelectric/web-frontend-dev:<YYYYMMDD>__<short sha>` and
+`latest` for amd64 and arm64 on each push to `main`. The `-dev` suffix
+says this is the dev server for a simulated stack; `web-frontend` is
+kept for a built-bundle image.
+
+## 2026-12-03 — The visualizer reads the tariff's periods, prices and holidays, and its time axis is the tariff's zone (`cadfdc3`, jm/layout-lite-015, OPS-729)
+
+**Why:** the price plot drew Thanksgiving 2026 below zero. The page took
+one constant, $530/MWh, off every hour whose weekday and wall clock fell
+in an on-peak window, and the price service had billed the holiday at
+off-peak delivery. `tou-tariff.ts` now reads `residential.tou.tariff`,
+from the house's `layout.lite` 015 or the fleet fallback route: a
+holiday rule resolves in the hour's year (ordinal 5 is the month's last
+weekday), shifts by `HolidayObservance` and is read as `HolidayReadAs`;
+the season is the one whose month-day bounds hold the hour; the period
+is the rung whose window covers the wall clock, `OffPeak` when none
+does. What an hour subtracts is its period's delivery price less the
+season's `OffPeak` price, so a shoulder hour subtracts $5.87 and a
+holiday hour read as Sunday subtracts the shoulder premium in the day
+and nothing at night. The pink bands and the FLO horizon bars mark the
+`OnPeak` rung alone, so a weekday holiday has none. The constant and
+the weekday-only spans are gone. Every plot's time axis takes its zone
+from `Tariff.TimezoneStr`, New York until the tariff arrives; the hourly
+export page, which has no tariff, stays on New York. The tests pin
+Thanksgiving 08:00 (shoulder premium, no band), Veterans Day, Memorial
+Day in a four- and a five-Monday May, the season wrap at the year end
+and a weekend day.
+
+## 2026-12-03 — The browser reads layout.lite 015, residential.tou.tariff and gw.house.summary 004 (`a0f6df0`, jm/layout-lite-015, OPS-729)
+
+Hand-written zod twins, in the style the TypeScript generator will
+produce: `residential.tou.tariff` with its seven axioms as named
+refinements and its closure (`tou.season`, `tou.period.schedule`,
+`tou.delivery.price`, `gregorian.holiday`; the enums `tou.period`,
+`holiday.observance`, `electric.utility`; the formats `iso.date`,
+`https.url`, `month.day`, `month.number`, `month.weekday.ordinal`,
+`positive.float`). `layout.lite` moves to 015 with 014 kept as an old
+version, and `gw.house.summary` to 004 with 003 kept, so the page parses
+whichever the api serves during the deploy. The readers of the tariff,
+the pink bands and the per-hour premium, still read the 014 word and move
+in their own change.
+
 ## 2026-11-24 — The visualizer reads flo.params 005 and re-runs with flo.rerun.request 003 (`38d2afe`, jm/flo-params-005, PR 40)
 
 **Why:** the LTNs send `flo.params` 005, the lift COP model, since its promotion (sema `df68501`), and the zod snapshot pinned `FloParams` at 004 and `FloRerunRequest` at 002, so the FLO view could not parse a 005 hour and a re-run could not wrap one. 005 and 003 are now the latest, with 004 and 002 under `old_versions`. `heatPumpCop` reads the lift coefficient each version names. A penalty edit keeps a 005 request at 005 and lifts 002 to 004 requests to 004, as before.

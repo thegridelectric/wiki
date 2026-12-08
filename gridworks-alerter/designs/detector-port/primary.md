@@ -1,8 +1,8 @@
 # detector-port — every house alert on the broker alerter
 
-Status: Draft · Pass 0 · Updated 2026-11-25 · Linear: OPS-602
+Status: Draft · Pass 0 · Updated 2026-12-03 · Linear: OPS-602
 
-**▶ Active spoke: [`critical-glitch.md`](critical-glitch.md)**
+**▶ Active spoke: [`hp-running-onpeak.md`](hp-running-onpeak.md)**
 
 **EDD: yes** each kind reaches Verified by a witness on the dev broker
 (a mocked scada driving the condition, the alerter restarted while the
@@ -87,9 +87,9 @@ freezing zone. Each of these reads something it changes.
 - [`hp-not-responding.md`](hp-not-responding.md) — heat pump commanded
   on, no power. Starts with a review of how the heat pump's behaviour
   is captured in sema.
-- [`hp-running-onpeak.md`](hp-running-onpeak.md) — heat pump power in a
-  weekday on-peak hour. The on-peak schedule is the tariff in the
-  operational params.
+- **[`hp-running-onpeak.md`](hp-running-onpeak.md)** — heat pump power in
+  an on-peak hour, holidays included. The schedule is the tariff in the
+  layout.
 - Likely to go rather than be ported:
   - [`zone-freeze-risk.md`](zone-freeze-risk.md) — a zone below 40 F.
     The merge has the scada raise it as a Critical glitch; then it is

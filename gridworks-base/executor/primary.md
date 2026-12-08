@@ -1,6 +1,6 @@
 # gridworks-base — Rebuild Specification (primary)
 
-Status: Draft · Pass 0 · Updated 2026-09-02
+Status: Draft · Pass 0 · Updated 2026-12-06
 
 This is the **faithful-rebuild specification** for `gridworks-base`: the
 authoritative, language-agnostic account of the system, intended to be
@@ -27,6 +27,7 @@ slug (see the wiki conventions "Headers are reference slugs").
 | [`codec.md`](codec.md) | SemaType, SemaCodec, versioning, property formats, the generated vendored snapshot (seed + regen), the `gw` envelope + wrap/unwrap |
 | [`actors.md`](actors.md) | ActorBase / Orchestrator / GridworksActor tiers; connect-time identity (client properties vs connect claims, the universe-ladder URL checks); per-service settings, XDG file locations & logging; the hello example; diagnostics |
 | [`service-deployment.md`](service-deployment.md) | Recommended box pattern: systemd unit → venv binary (template units for multi-instance), homedir README, XDG logs; vendored runtimes as containers; the ci.sh gate |
+| [`service-images.md`](service-images.md) | The one grammar for a published service image: `ghcr.io/thegridelectric/<package>:<YYYYMMDD>__<short sha>`, labels, platforms, settings in the environment |
 
 ## The central commitment
 

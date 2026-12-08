@@ -287,7 +287,7 @@ plant that runs it.
   0.0025 K of the flat model over two simulated days. An FMU of
   `Beech.Plant`, driven through each operating mode, has flows in the
   schematic's directions and an energy balance that closes.
-- **By experiment:** `experiments/2026-11-11-beech-sim-compose/`, PASS:
+- **By experiment:** `experiments/archive/2026-11-11-beech-sim-compose/`, PASS:
   a whole scada ran the Beech plant in one compose stack for thirteen
   and a half hours, an on-peak evening and the off-peak night after; the
   plant heard 2593 actuations across all 15 relays, all 50 plant-fed
@@ -349,6 +349,11 @@ first answer in the direction of a per-house plant.
 - The identity is written from the layout and is not registered.
 - The seed names staging words, so the snapshot is a dev snapshot.
 - How a sim scada's `ta-deed.json` is handled in a compose run.
+- The plant cannot reach a TLS broker. `provision_topology`
+  (`gwta/hello.py`) opens its connection from the URL alone and ignores
+  the `rabbit.tls` block, so the handshake fails certificate
+  verification. Sim machines are to run on hybrid brokers, which are
+  TLS, so this path has to use the block (witnessed 2026-12-03, OPS-742).
 - The plant imports its broker setup from the hello demo, and
   `wait_for_consuming` there reads gwbase's private `_consuming`. The
   author asks what value the demo keeps now the plant exists.

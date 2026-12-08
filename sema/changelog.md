@@ -8,6 +8,27 @@ corresponding code-repo commit.
 This changelog does NOT track wiki edits — those live in the wiki
 repo's git history.
 
+## 2026-12-03 — gw.house.summary 004 accepts layout.lite 015 (`53cc1c3`, OPS-729)
+
+`gw.house.summary` is the one word the dashboard reads a house's layout
+through, and its `Layout` names the layout.lite versions it admits one
+by one, so each layout version is a new summary version. 004 adds
+`layout.lite` 015 to the `oneOf`; nothing else moves, the two axioms
+included. It is published at once, since its whole closure is published.
+The api and the browser take it before any house sends 015.
+
+## 2026-12-03 — The tariff closure is published; layout.lite 015 (`ce2ec76`, OPS-729)
+
+`electric.utility`, `tou.period`, `holiday.observance`,
+`gregorian.holiday`, `tou.season`, `tou.period.schedule`,
+`tou.delivery.price` and `residential.tou.tariff` 000, and `layout.lite`
+015, go staging to published, bottom-up, with their hash pins and the
+regenerated public index. The journalkeeper, the web gateway and the api
+hold published words only, so this is what lets a house send 015 without
+those three dropping its layout. `gw.operational.params` 000 stays
+staging: its closure has `heating.curve`, `sieg.loop.strategy` and
+`zero.ten.power.on` at staging, and its only reader allows staging.
+
 ## 2026-12-01 — residential.tou.tariff 000 and its vocabulary, staging; layout.lite 015 (`f127e90`, OPS-729)
 
 One word states a residential time-of-use delivery tariff completely, so

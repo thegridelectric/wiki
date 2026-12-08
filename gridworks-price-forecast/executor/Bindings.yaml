@@ -66,6 +66,11 @@ data:
   - {Concern: document, Clause: "2b", Kind: test, TargetName: "test_document_prices_and_basis", File: tests/test_forecast.py}
   - {Concern: document, Clause: "2c", Kind: symbol, TargetName: "gwpf.price_actor.PriceActor.publish", File: src/gwpf/price_actor.py}
   - {Concern: document, Clause: "2c", Kind: symbol, TargetName: "gwpf.price_actor.market_name", File: src/gwpf/price_actor.py}
+  - {Concern: document, Clause: "2c", Kind: symbol, TargetName: "gwpf.price_actor.PriceActor.tick", File: src/gwpf/price_actor.py}
+  - {Concern: document, Clause: "2c", Kind: setting, TargetName: announce_startup_delay_s, File: src/gwpf/config.py}
+  - {Concern: document, Clause: "2c", Kind: test, TargetName: "test_a_built_document_waits_for_the_channel_and_the_delay", File: tests/test_price_actor.py}
+  - {Concern: document, Clause: "2d", Kind: symbol, TargetName: "gwpf.price_actor.PriceActor.__init__", File: src/gwpf/price_actor.py}
+  - {Concern: document, Clause: "2d", Kind: test, TargetName: "test_the_kept_document_is_announced_once_at_start", File: tests/test_price_actor.py}
   - {Concern: facade, Clause: "1a", Kind: symbol, TargetName: "gwpf.forecast.view", File: src/gwpf/forecast.py}
   - {Concern: facade, Clause: "1a", Kind: test, TargetName: "test_api_serves_the_view_on_both_routes", File: tests/test_forecast.py}
   - {Concern: facade, Clause: "1b", Kind: symbol, TargetName: "gwpf.api.create_app", File: src/gwpf/api.py}

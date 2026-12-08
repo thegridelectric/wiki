@@ -10,6 +10,18 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-03 — update README re channels (#20)
+
+Commit `ec1f272`.
+
+A reader querying the journal DB for one channel over months found the
+readings split across several `reading_channels` rows (a layout rename,
+spruce's resistive elements on 2026-10-25) and read it as "channel names
+change". The join key, `reading_channels.channel_id`, was documented
+only in the web-backend and journalkeeper specs. The README now states
+the rule beside the other queries, with the spruce query validated on
+prod, and points at the queries file by its real name.
+
 ## 2026-11-22 — The hourly weather columns read the station, then the gridpoint, then the forecast (`beb5147`, jm/hourly-weather-columns, OPS-630)
 
 **Why:** `calc_hourly_data`'s `oat_f` and `ws_mph` read the house's own

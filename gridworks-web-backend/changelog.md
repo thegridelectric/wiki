@@ -10,6 +10,67 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-07 — run ci.sh in github actions (`97d4e7c`, jm/layout-lite-015, OPS-760)
+
+**Why:** `ci.sh` was the gate, with both snapshots' staging checks and
+pytest, but no GitHub workflow ran it, so a staging word or a drifted seed
+could reach `main` unseen. `tests.yml` runs `ci.sh` and nothing else on
+every push and pull request; the suite's TimescaleDB comes up in the
+runner's Docker.
+
+## 2026-12-07 — Each platform builds on its own runner, with a layer cache (`69ce562`, jm/layout-lite-015, OPS-729)
+
+**Why:** the image built both platforms in one job, arm64 under QEMU
+emulation and without a layer cache, so every push redid the full
+install. `image.yml` now builds each platform natively on its own
+runner (GitHub's arm runner is free for a public repo), caches layers per
+platform in the Actions cache, and merges the two digests into one
+manifest list under the commit's tag.
+
+## 2026-12-07 — Every branch publishes its image tag; latest follows main (`04d9e40`, jm/layout-lite-015, OPS-729)
+
+**Why:** the simulated stack in `experiments/dev-sim` runs pulled images
+only, and `image.yml` built them from `main` alone, so an experiment
+could not run unmerged code on the pod and the EDD order (experiment,
+then merge) was unreachable. A push to any branch now publishes
+`ghcr.io/thegridelectric/web-backend:<YYYYMMDD>__<short sha>` for the branch
+commit, and `latest` moves only on `main`, so a pod pin can name a
+branch commit and the experiment's record is the PR's evidence.
+
+## 2026-12-03 — The backend publishes its image as web-backend (`dca3d51`, jm/ghcr-image, OPS-741)
+
+**Why:** the simulated stack built the backend from a sibling checkout
+with a Dockerfile kept in `experiments/dev-sim`, so the recipe for the
+image lived outside the repo whose code it packaged and a machine
+without the checkout could not run the pod. The repo now owns it: a
+`Dockerfile` (one image, `-m api` or `-m gateway`), a `.dockerignore`
+that admits only what the Dockerfile copies, and `image.yml`, which
+pushes `ghcr.io/thegridelectric/web-backend:<YYYYMMDD>__<short sha>`
+and `latest` for amd64 and arm64 on each push to `main`. Settings are
+`BACKEND_` variables; no `.env` is in the image. The sync is `--frozen`
+because `--locked` would check the lock against the `rerun` group's
+sibling path, which the image does not install.
+
+## 2026-12-03 — The fleet tariff route serves residential.tou.tariff (`7dc2f4e`, jm/layout-lite-015, OPS-729)
+
+**Why:** the browser reads one tariff word whether a house's layout is
+015, which states its `Tariff`, or older, in which case it asks
+`/api/v2/tou-tariff/current`. That route served the windows-only
+`gw.tou.tariff`, so the page would have had two words to read. It now
+serves the registry's Versant A-1 `residential.tou.tariff` instance,
+decoded from the api snapshot's sample through the word's class, and
+retires when every house's layout states its tariff.
+
+## 2026-12-03 — The gateway and api read layout.lite 015 and the api serves gw.house.summary 004 (`8d551bd`, jm/layout-lite-015, OPS-729)
+
+The gateway's pair moves from 013 and 014 to 014 and 015, the version
+the fleet sends and the one coming; its state and the seeding test read
+014 as the older of the pair, and the test seed's oak row is the 014
+sample. The api, which holds every version, regenerates at sema `53cc1c3`
+and assembles `gw.house.summary` 004, whose `Layout` admits 015; the
+summary route decodes a 014 row by its own class alongside 011 to 013
+and the current word.
+
 ## 2026-11-25 — The gateway reads layout.lite 013 and 014; a layouts row it cannot read is skipped (`81afb99`, jm/gateway-layout-014, PR 42)
 
 **Why:** the fleet has sent `layout.lite` 014 since 2026-11-15 and the gateway's seed stopped at 013, so every live layout raised `Unsupported version 014` and the gateway had no layout for any house: no thermostat names on the realtime page. The gateway reads only what the scadas send now, so its seed lists two versions, the fleet's and the one before it, which covers a rollout moving through the scadas; 011 and 012 leave, and `system_mode`, which only they had and no page read, leaves the status message with them. The api snapshot keeps every version, because its routes read stored words from any era. The start-up read of `gridworks.layouts` raised on the first 014 row and lost every row, although its docstring says such a row is skipped; the decode now sits inside the skip.

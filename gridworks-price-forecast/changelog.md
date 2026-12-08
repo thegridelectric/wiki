@@ -7,7 +7,51 @@ that commit.
 
 Newest at the top.
 
-## <!-- pending commit --> 2026-11-15 — README to the repo pattern; module docstrings to the documentation convention (jm/readme-executor, OPS-437)
+<!-- pending commit -->
+## 2026-12-07 — Announce the forecast when the channel is up, after a startup delay (jm/price-publish-when-consuming, OPS-729)
+
+**Why:** the actor's first document is built within a second of start,
+and `publish` ran on the watcher's thread with no regard for the
+rabbit channel; `send` is fire-and-forget, so the actor logged
+"published" while rabbit had either no channel or no bound queue to
+deliver to. In the dev-sim pod on 2026-12-07 the document went out at
+21:17:51.87 ET and the ear bound its queue at 21:17:52: the journal
+never held it, the LTNs' `flo.params` named a forecast the dashboard
+could not find, and the price panel stayed empty. A built document is
+now held as unannounced and broadcast once the actor's channel is up
+and `announce_startup_delay_s` has passed, and a document kept from
+before a restart is queued the same way at start. A reconnect sends
+nothing: the journal already has the document. The delay is a required
+setting, as the registry's snapshot delay is; a deployed `.env` needs
+`GWPF_ANNOUNCE_STARTUP_DELAY_S` before the next restart.
+
+## 2026-12-07 — update sema requesting and ci.sh to match general practice (`8788828`, jm/docker-hygiene, PR #3, OPS-760)
+
+**Why:** the vendored snapshot predated `check_staging.py`, so nothing
+failed when a staging word reached the closure or the seed drifted from
+the build, and the GitHub workflow ran its own ruff and pytest lines
+rather than `ci.sh`, so a local pass was not a CI pass. The seed now
+states `package_name` and `vendor_dir` and the regen script is one call
+to `sema snapshot regen` (sema `53cc1c3`), which puts `check_staging.py`
+in the snapshot; `ci.sh` runs it after the format check, and `tests.yml`
+runs `ci.sh` and nothing else.
+
+## 2026-12-07 — Every branch publishes its image tag, each platform on its own runner (`a32685f`, jm/docker-hygiene, PR #3, OPS-760)
+
+**Why:** `image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms
+in one job, arm64 under QEMU emulation and without a layer cache. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gwpf:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-03 — The service ships as an image, gwpf, with its identity from the registry's export (`5ac4e8b`, merged `77d09d9`, #2)
+
+**Why:** two changes that touch the same lines, made once. OPS-741: every service the simulated stack runs ships as an image its own repo publishes, so the repo gains a `Dockerfile`, a `.dockerignore` and `image.yml`, which publishes `ghcr.io/thegridelectric/gwpf:<YYYYMMDD>__<short sha>` for amd64 and arm64 on each push to `main` with the full sha inside as `org.opencontainers.image.revision`; the recipe that was `experiments/dev-sim/price.Dockerfile` is now the repo's own. OPS-720 leg 1: the hand-stated `scripts/dev-g.node.gt.json` had a GNodeId the registry's seed never issued, so it is replaced by `dev-universe/d1.price-g.node.gt-006.json`, a copy of the registry's export at `3e9c863` recorded in `dev-universe/REGISTRY_COMMIT`, and the image copies that file. The image sets `GWPF_G_NODE_PATH` to it and `GWPF_DATA_DIR` to a `/data` volume, so a `d1` run sets nothing for identity and keeps its forecast across a restart.
+
+## 2026-11-26 — README and docstrings to the documentation standard (`4eff66b`, jm/readme-executor, OPS-437)
 
 **Why:** the executor's Domain Summary is copied verbatim from the
 README, so the README comes first: a summary for a person with no code

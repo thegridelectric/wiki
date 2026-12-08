@@ -13,6 +13,17 @@ Newest at the top.
 
 ---
 
+## 2026-12-03 — The LTN port's snapshot moves to layout.lite 015 (pending commit, jm/hello-world, OPS-729)
+<!-- pending commit -->
+
+The seed takes the current snapshot grammar, `package_name`,
+`vendor_dir` and a `staging.allow` list of the staging words its closure
+reaches, and the regen script becomes one `sema snapshot regen` call;
+`layout.lite` is pinned at 015. The regen at sema `53cc1c3` also brings
+the in-place edits of the staging words `heating.curve` and `cop.curve`
+since the port's last snapshot, which the FLO request code does not yet
+read.
+
 ## 2026-11-18 — remove dead  get_house_available_kwh (`310675cc`, main, PR #628, OPS-654)
 
 **Why.** The LTN launch close-out. `get_house_available_kwh` scraped

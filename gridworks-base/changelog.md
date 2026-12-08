@@ -9,6 +9,30 @@ This changelog does NOT track wiki edits — those live in the wiki
 repo's git history.
 
 
+## 2026-12-07 — The broker image builds on any branch, each platform on its own runner (`4ffde15`, jm/docker-hygiene, PR #198, OPS-760)
+
+**Why:** `broker-image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms in one job under QEMU
+with no layer cache. The tag's date is now the commit's UTC date rather
+than the build day, so the tag is a function of the commit; the drift
+check runs once, as a job the builds wait on. Every
+push on any branch now publishes `ghcr.io/thegridelectric/dev-rabbit:chaos__<short sha>__<YYYYMMDD>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-07 — Python 3.14: ceiling to <3.15, CI on 3.12 and 3.14, version 0.7.4 (`f56044e`, jm/python-3-14, OPS-758)
+
+**Why.** Every box venv is on Ubuntu's Python 3.12, which leaves support
+in October 2028, and gwbase capped at `<3.14` while its CI tested only
+3.12. The ceiling moves to `<3.15`, the classifiers gain 3.14, the
+workflow runs `ci.sh` on both 3.12 and 3.14, and the README badge says
+so. `.python-version` stays gitignored in this library, so a developer
+picks the row the local gate runs on. The lock is regenerated for the
+wider range; consumers on 3.12 are unaffected.
+Version 0.7.4.
+
 ## 2026-11-14 — Start the dev broker from the cached image when the registry is unreachable (`b036cab`, PR #195)
 
 **Why.** `arm.sh` and `x86.sh` deleted the running `gw-dev-rabbit` and

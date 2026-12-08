@@ -1,6 +1,6 @@
 # tlayouts — spec (primary)
 
-Status: Draft · Pass 0 · Updated 2026-11-26
+Status: Draft · Pass 0 · Updated 2026-12-07
 
 > What this is: the generators that author every GridWorks hardware layout
 > and its paired operational params as validated Sema words, and the repo
@@ -259,6 +259,12 @@ live record.
 - No `ci.sh`; the gate is the two tests plus each driver's decode.
 - Hand-fit tank calibration becomes a `gw1.tank.temp.calibration.map`
   fed to the gen instead of edited into `TankSpec`.
+- The vendored registry export is at `1c64ff7`; the registry's
+  `dev-universe/` is at `3e9c863`, where the twins are named for their
+  variant (`beech-at`, `beech-buf`). A refresh regenerates every sim.
+- The overrides `sim_gen.py` takes per house (the FLO tuning and the
+  operator hold differ between the spruce and beech sims) are not yet a
+  named, small slot.
 
 ## Glossary
 

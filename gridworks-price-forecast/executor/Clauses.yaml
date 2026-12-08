@@ -252,12 +252,26 @@ data:
   - Concern: document
     Number: 2
     Label: c
-    Kind: unconditional
+    Kind: transition
     Boundary: price-mic
-    Condition: ""
+    Condition: >-
+      A document has been built, the broker channel is up, and
+      announce_startup_delay_s seconds have passed since the start.
     Obligation: >-
       The document goes out as one broadcast on the mic with radio
-      channel e.<ProductName>.<MarketMakerAlias>.
+      channel e.<ProductName>.<MarketMakerAlias>; until the condition
+      holds it waits, and a document built meanwhile replaces it.
+    Recovery: ""
+  - Concern: document
+    Number: 2
+    Label: d
+    Kind: transition
+    Boundary: price-mic
+    Condition: >-
+      The start finds a kept document.
+    Obligation: >-
+      The kept document goes out as one broadcast on the mic under
+      clause c's timing, and not again on a later reconnect.
     Recovery: ""
   # -- facade ----------------------------------------------------------
   - Concern: facade

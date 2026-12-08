@@ -8,6 +8,34 @@ corresponding code-repo commit.
 This changelog does NOT track wiki edits.
 
 
+## 2026-12-07 — The snapshot's staging check runs in CI, on the regen the seed states (`7971026`, squash of jm/sema-staging-check, PR #87, OPS-760)
+
+**Why:** the vendored snapshot predated `check_staging.py`, so nothing
+failed when a staging word reached the closure or the seed drifted from
+the build. The seed now states `package_name` and `vendor_dir` and the
+regen script is one call to `sema snapshot regen` (sema `53cc1c3`),
+which puts `check_staging.py` in the snapshot; `ci.sh` runs it after
+pyright, and `tests.yml` already runs `ci.sh`.
+
+## 2026-12-07 — Every branch publishes its image tag, each platform on its own runner (`f7c1c8f`, squash of jm/docker-hygiene, PR #86, OPS-760)
+
+**Why:** `image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms
+in one job, arm64 under QEMU emulation and without a layer cache. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gwmm:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-03 — The maker's d1 identity is the registry's export, inside the image (`e7943f7`, #85)
+
+**Why:** OPS-720 leg 1. The hand-stated `scripts/dev-g.node.gt.json` said the Keene market maker was `7f1c4d2e…`, Pending, with no position; the registry's seed says `12dfcbf4…`, Active, at Keene's PositionPointId, and the seed is the one source of d1 identity. The file is replaced by `dev-universe/d1.isone.me.versant.keene-g.node.gt-006.json`, a copy of the registry's export at `3e9c863` recorded in `dev-universe/REGISTRY_COMMIT`; `template.env` and the suite's fixture point at it, and the image copies it to `/mm/g.node.gt.json` and sets `GWMM_G_NODE_PATH`, so a `d1` run sets nothing for identity and another universe mounts its own file (OPS-741's shape for every service image).
+
+## 2026-12-03 — The image is gwmm, tagged <YYYYMMDD>__<short sha> (`8cc1d46`, #84)
+
+The maker's image follows the one grammar OPS-741 settles for every GridWorks service image: the name is the Python package in the repo, so `ghcr.io/thegridelectric/gwmm`, and the tag is `<YYYYMMDD>__<short sha>` (`20261126__93933ef`), the commit's UTC date and seven hex with the two-underscore separator the broker vhosts use. A bare short sha, which the maker's first workflow published, says nothing about when; the date makes a pin readable. The full sha is inside the image as `org.opencontainers.image.revision`, and a local build takes the same tag with `__dirty`. The old `marketmaker` package on GHCR keeps its tags until nothing pins them.
+
 ## 2026-11-26 — The maker ships as an image: Dockerfile, GHCR workflow (`93933ef`, #83)
 
 The simulated stack and the sim box have been building every GridWorks

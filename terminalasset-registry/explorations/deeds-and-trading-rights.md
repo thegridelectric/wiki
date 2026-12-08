@@ -136,6 +136,32 @@ granularity, scada verification posture) moved to OPS-574.
   kinds. The deed words and the signing convention are OPS-574's.
 - **SLA encoding** — what of the SLA is machine-readable in the rights
   record (hash only vs. structured clawback conditions).
+- **Who checks rights.** The economy executor makes the TaReader the
+  single validator: "The Market Maker accepts no participation outside
+  the TaReader's authority chain"
+  (`wiki/economy-energy-markets/executor/primary.md` invariant 4). This
+  doc has three checkers (the FIS gate, the MarketMaker, the scada)
+  reading the registrar's projection, and never names the TaReader. Open
+  whether the registrar is the TaReader's implementation or a second
+  authority.
+- **Who signs the deed.** Three statements disagree.
+  `wiki/gridworks-provisioning/executor/primary.md` requires "multi-sig:
+  `[GridWorks Admin, Validator]`" and says "Neither party alone can mint
+  one". OPS-574 has the validator alone sign, with a cert that chains to
+  the GridWorks CA. Economy invariant 8a says validation is
+  "Third-party, never GridWorks". The deed-side answer is OPS-574's; the
+  rights record inherits it, since rights exist only over a valid deed.
+- **Rights at bid admission.** This doc has the MarketMaker accept a bid
+  "only from the principal currently holding its rights". The
+  MarketMaker launch work (OPS-431) lists the legacy
+  TaTradingRights-to-bid binding as dropped, "Replaced by **ack =
+  contract**", while keeping the principle. Open whether the launch
+  MarketMaker checks rights at bid time or whether the FIS gate's
+  connection-level check is the whole of it for the hundred homes.
+- **Grant lifetime and signature scheme.** Whether a grant is bounded
+  and renewed, and which scheme the homeowner's key uses, are sketched
+  in
+  `wiki/gridworks-marketmaker/explorations/settlement-and-post-quantum-signing.md`.
 - **Fold the origin capture** —
   `wiki/gridworks-scada/explorations/deeds-and-trading-rights.md` becomes a
   pointer here (or is deleted) once a session holds both claims.

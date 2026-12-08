@@ -10,6 +10,41 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-07 — Every branch publishes its image tag, each platform on its own runner (`829e721`, squash of jm/docker-hygiene, PR #217, OPS-760)
+
+**Why:** `image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms
+in one job, arm64 under QEMU emulation and without a layer cache. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gjk:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-03 — The journal publishes to GHCR as gjk (`1b1895d`, squash of jm/ghcr-image, PR #216, OPS-741)
+
+The repo gains a `Dockerfile`, a `.dockerignore` and `image.yml`, so the
+journal keeper ships as an image its own repo builds: on each push to
+`main` that changes the code, the lock or the image files, for
+linux/amd64 and linux/arm64, pushed to `ghcr.io/thegridelectric/gjk` as
+`<YYYYMMDD>__<short sha>` and `latest`, with the full sha in
+`org.opencontainers.image.revision`. The image holds the gjk package with
+its locked dependencies and runs `run_journal_keeper.py`, the same entry
+the systemd unit runs; every setting is a `GJK_` variable and no `.env`
+is inside. The recipe is the sim pod's `journal.Dockerfile` moved home;
+the pod keeps building from source until every image exists and all its
+pins move at once.
+
+## 2026-12-03 — The journal reads layout.lite 015 (`4c22541`, merged `5eb7f10`, PR #215, OPS-729)
+
+The seed adds `layout.lite` 015, the version a scada sends once its
+layout states `residential.tou.tariff`, and the snapshot regenerates at
+sema `53cc1c3`. The persistor gains `persist_v015`; 014 keeps its own
+class in the modern, derived-era and declared-machines layout unions, as
+every earlier version does. The journal deploys before any house sends
+015, since it holds published words only and would drop the row every
+other reader is served from.
+
 ## 2026-11-24 — The journal reads flo.params 005 (`0422756`, jm/flo-params-005, PR 214)
 
 **Why:** the LTNs send `flo.params` 005 since the lift COP model was promoted (sema `df68501`), and the journal drops a message whose version its snapshot lacks. The regen takes 005 as the latest `FloParams` and keeps 004 under `old_versions`; nothing else changes, since `flo.params` is persisted as a message payload.

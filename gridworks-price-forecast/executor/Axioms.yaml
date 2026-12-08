@@ -95,7 +95,10 @@ data:
       the basis first and the document last, before it is broadcast; the
       basis SHALL name the document's identity, the posting it came from
       and how many leading slots are posted prices; the broadcast SHALL
-      be one message on the mic under the market's radio channel.
+      be one message on the mic under the market's radio channel, sent
+      once the broker channel is up and the startup delay has passed;
+      a start that finds a kept document SHALL broadcast it the same
+      way, once.
     Reason: What the facade serves and what the journal holds are the same document, and a reader never sees a half-written one.
   # -- facade ----------------------------------------------------------
   - Concern: facade

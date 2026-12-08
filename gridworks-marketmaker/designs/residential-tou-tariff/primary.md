@@ -1,6 +1,6 @@
 # Residential time-of-use tariff
 
-Status: Accepted · Pass 1 · Updated 2026-12-01 · Linear: OPS-729
+Status: Accepted · Pass 1 · Updated 2026-12-03 · Linear: OPS-729
 
 **EDD: yes** on the dev stack, for one tariff holiday (the hour starting
 08:00 on Thanksgiving 2026 at Keene Road, the hour OPS-726 reported) and
@@ -18,8 +18,8 @@ shows a negative price.
 > every bidder on it. Prior art and the failure modes the word avoids:
 > [`../../research/tou-tariff-models.md`](../../research/tou-tariff-models.md).
 
-**▶ Active spoke: [`consumers.md`](consumers.md)**, because the word is in
-the registry (staging, f127e90) and the readers are what remains.
+**▶ Active spoke: [`consumers.md`](consumers.md)**, because the word is
+published (sema `ce2ec76`) and the readers are what remains.
 
 Spokes, in order:
 
@@ -83,3 +83,10 @@ holidays, no shoulder period, no prices, no revision.
   publishes without it.
 - Whether Versant applies the A-4 daylight-saving window shift to A-1.
 - The estimate, agreed with the owner before the work starts.
+- A gwbase actor that broadcasts at boot loses the message when its
+  peers have not bound their queues yet; rabbit drops it and `send`
+  reports nothing. The price actor did this on every fresh start and
+  now waits for its channel and a startup delay (gwpf, OPS-729). The
+  stack-level gap stays: the pod has no readiness ordering, so any
+  one-shot boot broadcast from any actor is at risk. The weather actor
+  sends the same way and is next to patch.

@@ -12,9 +12,24 @@ Newest at the top.
 
 ---
 
+## 2026-12-07 — Every branch publishes its image tag, each platform on its own runner (`e3c6a1e`, squash of jm/docker-hygiene, PR #159, OPS-760)
+
+**Why:** `image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms
+in one job, arm64 under QEMU emulation and without a layer cache. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gear:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
 ## 2026-12-01 — The ear's own logs stamp in log_tz (`47d082a`, merged `57e1c16`)
 
 gwbase 0.7.3 gives every service a `log_tz` and stamps its actor log in it, but the ear's `state.txt` and `message.txt` used the plain logging formatter, which is the box clock (UTC on the ear box), so `EAR_LOG_TZ=America/New_York` in the box `.env` moved only the gwbase log. The CLI now loads the settings once in the typer callback and opens both files with a formatter that stamps in `log_tz`; `config` and `listen` read the settings from the context instead of each building their own. The `.env` line is recorded in the box's instance-README.
+
+## 2026-12-03 — The image is gear, tagged <YYYYMMDD>__<short sha> (`1742157`, merged `afb4711`, #158)
+
+The ear's image follows the one grammar OPS-741 settles for every GridWorks service image: the name is the Python package in the repo, so `ghcr.io/thegridelectric/gear`, and the tag is `<YYYYMMDD>__<short sha>` (`20261202__57e1c16`), the commit's UTC date and seven hex with the two-underscore separator the broker vhosts use. The ear's workflow already tagged by commit date, so this is a change of spelling, plus the full sha inside the image as `org.opencontainers.image.revision` and `__dirty` for a local build. The old `gridworks-ear` package on GHCR keeps its tags until nothing pins them.
 
 ## 2026-12-01 — The ear ships as an image; gwbase 0.7.3 (`b4fe512`, merged `5082ddf`)
 

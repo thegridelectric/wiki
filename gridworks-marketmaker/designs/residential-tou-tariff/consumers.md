@@ -1,6 +1,6 @@
 # The consumers
 
-Status: Accepted · Pass 1 · Updated 2026-12-01
+Status: Accepted · Pass 1 · Updated 2026-12-08
 
 > What this is: the spoke for the ripple now that `residential.tou.tariff`
 > 000 is in the registry: who writes it, who reads it, and which hand copy
@@ -8,21 +8,53 @@ Status: Accepted · Pass 1 · Updated 2026-12-01
 
 ## Do this next
 
-Promote the closure in sema, bottom-up: `electric.utility`,
-`tou.period`, `holiday.observance`; `gregorian.holiday`, `tou.season`,
-`tou.period.schedule`, `tou.delivery.price`; `residential.tou.tariff`;
-then `gw.operational.params` 000 and `layout.lite` 015. Promotion does
-not wait on Versant: the observance answer sets a value in the Versant
-instance, and the enum is additive. Then regenerate the scada and
-tlayouts snapshots on `jm/layout-lite-015` (scada `dc684ac9`, tlayouts
-`b668535`), the promoted words leaving `staging.allow`, one follow-up
-commit each; push and open the two PRs, the scada's with its sculpt
-list: a weekday holiday is billed OffPeak or Shoulder, never OnPeak
-(`tests/test_tou_schedule.py`); the House0 buffer-only readiness check
-runs when an OnPeak window opens within two hours on the tariff, where
-the hardcoded 5, 6, 14 and 15 o'clock hours ran it; a stored 014 layout
-does not decode as the current word. Then every other reader in the
-table below, in the order of "Order".
+**The price service's reader is next** (the "Order" table below). The
+dashboard's dev run is done: on 2026-12-07 the page drew elm's
+Thanksgiving window from the tariff the layout states, with no band
+and no negative hour on the holiday and bands at 07-12 and 16-20 on the
+weekdays around it (`experiments/2026-12-07-tou-tariff-dashboard/`).
+The dev-sim pod serves all four sim houses as `layout.lite` 015 with
+the Versant instance, and elm1's price panel drew Tuesday's two bands
+from it with no negative hour, once the price actor's boot broadcast
+reached the journal (the fix and the finding are in the same
+experiment folder). Two things the run left:
+
+- The bar's "axis title in the tariff's zone" is not met: no plot has a
+  time axis title, and the branch sets one only on the FLO horizon
+  panels when asked (`src/visualizer/plot-configs.ts:552`). Decide
+  whether the price plot gets the title or the bar names the tick zone.
+- `src/_util/newYorkTime.ts` still exports a New York constant with
+  eleven readers outside the visualizer (the morning report, the
+  exports). Out of this design's scope unless the bar says every page.
+
+The full bar (price service and alerter agreeing with the page) waits
+on the price service's reader.
+
+The closure, `layout.lite` 015 and `gw.house.summary` 004 are published
+(sema `53cc1c3`, on `dev`). `gw.operational.params` 000 stays staging:
+its closure has staging words of its own, and its only reader allows
+staging. The observance answer from Versant sets a value in the Versant
+instance, and the enum is additive, so nothing waits on it. The readers
+go first, in this order, each on its `jm/layout-lite-015` branch:
+journalkeeper, alerter, web backend, web frontend, then experiments.
+The alerter's commit waits for `HpRunningOnpeak`, the port of gwalert's
+on-peak detector with the tariff's holidays, on the same branch (the
+detector-port design under OPS-602 has the spoke);
+the LTN port's regen is on `jm/hello-world`. Last, push
+`jm/layout-lite-015` in scada (`41f678c9`) and tlayouts (`b04997e`) and
+open the two PRs, the scada's with its sculpt list: a weekday holiday
+is billed OffPeak or Shoulder, never OnPeak
+(`tests/test_tou_schedule.py`); the House0 buffer-only machine asks
+`tou_schedule.next_window` for the next OnPeak window; a stored 014
+layout does not decode as the current word. **TODO before the scada PR
+merges:** the derived generator still states tariff hours by hand: the
+morning, midday and afternoon energy buckets at 7 to 11, 12 to 15 and
+16 to 19 o'clock and the weekday-and-hour test that starts the
+onpeak preparation
+(`gw_spaceheat/actors/derived_generator.py:1155-1184`). Each reads the
+tariff's OnPeak windows through `tou_schedule`; the scada states no
+tariff hour in any form. Then every other reader in the table below,
+in the order of "Order".
 
 ## Who writes it
 
@@ -34,16 +66,16 @@ sends it in `layout.lite` 015.
 
 | reader | snapshot today | reads | retires |
 |---|---|---|---|
-| tlayouts | `residential.tou.tariff` 000 (`b668535`); staging allowed | writes `VERSANT_A1_HOME_ECO_BONUS` (`tlayouts/tariffs.py`), one instance shared by the houses on that rate | done: the windows-only `TariffSpec` |
-| scada | `layout.lite` 015 (`dc684ac9`); staging allowed | `tou_schedule.py`: the period a moment is billed in, the next window of a period | done: the days-of-week-only test and the House0 machine's hardcoded hours |
+| tlayouts | `residential.tou.tariff` 000 (`b04997e`), published | writes `VERSANT_A1_HOME_ECO_BONUS` (`tlayouts/tariffs.py`), one instance shared by the houses on that rate | done: the windows-only `TariffSpec` |
+| scada | `layout.lite` 015 (`41f678c9`), published | `tou_schedule.py`: the period a moment is billed in, the next window of a period | done: the days-of-week-only test and the House0 machine's hardcoded hours |
 | LTN (in scada) | the scada's snapshot | `Tariff.TimezoneStr` from the operational params | done, `8d2a39c7` |
-| gridworks-ltn (gwbase port) | `layout.lite` 013, `gw.operational.params` 000; staging allowed | 015 and the new `Tariff` | nothing; it reads the scada's |
-| journalkeeper | `layout.lite` 001 to 014; published only | 015, to journal the row every other reader is served from | nothing |
+| gridworks-ltn (gwbase port) | `layout.lite` 015 (`jm/hello-world`), `gw.operational.params` 000; staging allowed | `Tariff.TimezoneStr` from the operational params, as the scada LTN does | the `timezone_str` setting; its FLO request also lags the in-place edits of `heating.curve` and `cop.curve` |
+| journalkeeper | `layout.lite` 001 to 015 (`jm/layout-lite-015`); published only | the row every other reader is served from | nothing |
 | price service | none of these words; `gwpf/tariff.py` is the hand copy | periods, seasons, delivery prices, holidays, from a `residential.tou.tariff` instance | `gwpf/tariff.py` |
 | MarketMaker | none | the tariff its market declares, by `TariffAlias` | its own copy of the prices |
-| web gateway and api | `layout.lite` 013 and 014 (gateway), 011 to 014 (api); published only | `layout.lite` 015, through `gw.house.summary` 004 | the gateway's 013 and the api's 011 to 013, as the fleet moves |
-| dashboard | `layout.lite` 014 zod twin | periods for the pink bands; delivery prices for the per-hour premium | `ON_PEAK_DELIVERY_PREMIUM_USD_MWH` and the weekday-only `onPeakSpans` |
-| alerter | `layout.lite` bare, the latest published | `OnPeak` windows and holidays from the stored layout | the legacy detector's `check_hp_on_during_onpeak` (OPS-602) |
+| web gateway and api | `layout.lite` 014 and 015 (gateway), 001 to 015 (api), `gw.house.summary` 004 (`jm/layout-lite-015`); published only | the gateway's pair is the version the fleet sends and the one coming | the api's 011 to 013, as the fleet moves |
+| dashboard | hand-written zod twins of `layout.lite` 015 and 014, `residential.tou.tariff` and its closure, `gw.house.summary` 004 and 003 (`jm/layout-lite-015`) | `tou-tariff.ts`: the period, season and delivery premium of an hour, with holidays; `OnPeak` spans for the pink bands and the FLO bars; `Tariff.TimezoneStr` as every plot's time axis zone | done: the $530 constant and the weekday-only spans; the fleet fallback route (now `residential.tou.tariff`) when every house sends 015 |
+| alerter | `layout.lite` 014 and 015 (`jm/layout-lite-015`), the two latest published, so a fleet in transition reads whole | `OnPeak` windows and holidays from the stored layout | the legacy detector's `check_hp_on_during_onpeak` (OPS-602) |
 | experiments | `layout.lite` 004 to 013, already behind the fleet | 014 and 015 | nothing |
 | terminalasset | the hardware-layout words only, no `layout.lite`, no operational params | unaffected | nothing |
 
@@ -84,21 +116,25 @@ The plan, in order:
    `layout.lite` 015 in `src/sema/types/`, to the style the generator
    will produce; `AnyLayoutLite` admits 015 and 014 moves to
    `old_versions/`.
-3. **One reader of the word.** `tou-tariff.ts` gains a period lookup
-   that implements "Reading the word" in `tariff-word.md`: resolve the
-   year's holidays from the rules, shift by `HolidayObservance`, read a
-   holiday as `HolidayReadAs`, pick the season by month-day and the period
-   by window, default `OffPeak`. The premium an hour subtracts is that
+3. **One reader of the word** (done, `jm/layout-lite-015`).
+   `tou-tariff.ts` implements "Reading the word" in `tariff-word.md`:
+   resolve the year's holidays from the rules (ordinal 5 is the month's
+   last such weekday), shift by `HolidayObservance`, read a holiday as
+   `HolidayReadAs`, pick the season by month-day and the period by
+   window, default `OffPeak`. The premium an hour subtracts is that
    season's delivery price for its period minus the same season's
-   `OffPeak` price, so a holiday hour subtracts nothing. The constant and
-   the weekday-only `onPeakSpans` and `onPeakStepMask` retire; the bands
-   and the FLO bars switch on the `OnPeak` rung alone. The x-axis zone
-   follows `Tariff.TimezoneStr`.
-4. **Tests.** `tou-tariff.test.ts` gains the hour starting 08:00 on
-   Thanksgiving 2026 (no premium, no band) and a weekday hour that spans
-   an on-peak start; a `layout.lite` 015 fixture joins
-   `src/sema/__tests__/fixtures/`. There are no component tests for the
-   price plot today; the hour-level tests on the reader are the pin.
+   `OffPeak` price. Under the Versant instance a holiday reads as Sunday,
+   so its daytime hours subtract the shoulder premium ($5.87/MWh) and
+   its night hours nothing; no holiday hour is on-peak. The constant and
+   the weekday-only spans are gone; the bands and the FLO bars switch on
+   the `OnPeak` rung alone. Every plot's time axis zone is
+   `Tariff.TimezoneStr`, New York until the tariff arrives.
+4. **Tests** (done). `tou-tariff.test.ts` runs on the registry's Versant
+   instance: 08:00 on Thanksgiving 2026 (shoulder premium, no band),
+   Veterans Day, Memorial Day in a four- and a five-Monday May, the
+   season wrap at the year end, a weekend day, a weekday hour that spans
+   an on-peak start. There are no component tests for the price plot;
+   the hour-level tests on the reader are the pin.
 5. **The experiment** in the hub runs on the dev stack with the price
    service and the page on the same tariff and closes OPS-726.
 

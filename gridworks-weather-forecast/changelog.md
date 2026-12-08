@@ -11,6 +11,38 @@ repo's git history.
 
 Newest at the top.
 
+<!-- pending commit -->
+## 2026-12-07 — No tick until the channel is up and the startup delay has passed (jm/weather-send-when-consuming, OPS-729)
+
+**Why:** the tick thread sent emissions with no regard for the rabbit
+channel, and a stream with no published state emits on the first tick,
+so in a stack that starts all at once the first emissions could go out
+before the journal had bound its queue; rabbit drops such a broadcast
+and `send` reports nothing. The price actor lost its boot broadcast
+this way in the dev-sim pod on 2026-12-07; the weather actor was safe
+only because its records are minted after the journal is up. The main
+loop now skips the tick until the actor is consuming and
+`announce_startup_delay_s` has passed since start, so the first tick
+emits what is due with the journal listening. Nothing is re-sent on a
+reconnect. The delay is a required setting, as the registry's and the
+price service's are; a deployed `.env` needs
+`GWWF_ANNOUNCE_STARTUP_DELAY_S` before the next restart.
+
+## 2026-12-07 — Every branch publishes its image tag, each platform on its own runner (`d245ff1`, squash of jm/docker-hygiene, PR #23, OPS-760)
+
+**Why:** `image.yml` built from `main` alone, so an experiment on the
+simulated stack could not pin unmerged code, and it built both platforms
+in one job, arm64 under QEMU emulation and without a layer cache. Every
+push on any branch now publishes `ghcr.io/thegridelectric/gwwf:<YYYYMMDD>__<short sha>`
+and `latest` moves only when the commit is main's tip at merge time; each
+platform builds natively on its own runner, caches layers in the Actions
+cache, and the two digests merge into one manifest list under the tag.
+The pattern and its review are OPS-760.
+
+## 2026-12-03 — The service ships as an image, gwwf, with its identity from the registry's export (`bdfe78b`, #22)
+
+**Why:** two changes that touch the same lines, made once. OPS-741: every service the simulated stack runs ships as an image its own repo publishes, so the repo gains a `Dockerfile`, a `.dockerignore` and `image.yml`, which publishes `ghcr.io/thegridelectric/gwwf:<YYYYMMDD>__<short sha>` for amd64 and arm64 on each push to `main` with the full sha inside as `org.opencontainers.image.revision`; the recipe that was `experiments/dev-sim/weather.Dockerfile` is now the repo's own, migrations and dev records inside it. OPS-720 leg 1: the hand-stated `scripts/dev-g.node.gt.json` had a GNodeId the registry's seed never issued, so it is replaced by `dev-universe/d1.weather-g.node.gt-006.json`, a copy of the registry's export at `3e9c863` recorded in `dev-universe/REGISTRY_COMMIT`; `dev-up.sh` and the image both point at it, and the image sets `GWWF_G_NODE_PATH` so a `d1` run sets nothing for identity.
+
 ## 2026-11-26 — A bundle activates on its own published forecast; a rebuild fires before it replaces; a failed build retries (`9a59a24`, squash of jm/activation-by-bundle, PR #21, OPS-723)
 
 **Why:** the sim-box run of `8650c01` showed `bobcat` and `raccoon`

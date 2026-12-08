@@ -137,25 +137,37 @@ done
 # source. The source is the file committed on tlayouts origin/main, as
 # roll.sh reads it, so an uncommitted regeneration in the working tree
 # cannot report drift. Report the difference; a person decides which side
-# is right. A house that does not answer, or holds no params file, is not
-# drift.
+# is right. A second pi (<house>2) runs scada2 and keeps its config in
+# scada2/. Every pi in the roll holds the params file, so a pi that
+# answers without one is drift; a pi that does not answer is not.
 UMBRELLA="$(cd "$(dirname "$0")/../.." && pwd)"
+# The source is read from the laptop mirror of origin/main, so refresh the
+# mirror first: a push someone else has already rolled to a box must not
+# read as drift because this laptop has not fetched yet.
+git -C "$UMBRELLA/tlayouts" fetch -q origin 2>/dev/null
+git -C "$UMBRELLA/gridworks-infra" fetch -q origin 2>/dev/null
 check_house_params() {  # house source-file boxes...
   local house="$1" file="$2" src want got box dir
   shift 2
   src=$(git -C "$UMBRELLA/tlayouts" show "origin/main:output/$house/$file" 2>/dev/null) || return 0
   want=$(printf '%s\n' "$src" | shasum -a 256 | cut -d' ' -f1)
   for box in "$@"; do
-    for dir in scada; do
-      got=$($SSH "$box" "sha256sum .config/gridworks/$dir/operational-params.json 2>/dev/null | cut -d' ' -f1" 2>/dev/null)
-      [ -z "$got" ] || [ "$got" = "$want" ] || OUT="$OUT
+    if [ "$box" = "${box%2}" ]; then dir=scada; else dir=scada2; fi
+    got=$($SSH "$box" "f=.config/gridworks/$dir/operational-params.json; if [ -f \"\$f\" ]; then sha256sum \"\$f\" | cut -d' ' -f1; else echo none; fi" 2>/dev/null)
+    [ -n "$got" ] || continue
+    if [ "$got" = none ]; then OUT="$OUT
+  $box: no $dir/operational-params.json (every pi in the roll holds one; roll.sh $house check)"
+    elif [ "$got" != "$want" ]; then OUT="$OUT
   $box: $dir/operational-params.json differs from tlayouts origin/main output/$house/$file (not a pull + restart: compare the two and decide which side is right)"
-    done
+    fi
   done
 }
-check_house_params spruce gw.nolan.operational.params.json spruce
 check_house_params beech gw.house0.operational.params.json beech beech2
+check_house_params elm gw.house0.no.sieg.operational.params.json elm elm2
+check_house_params fir gw.house0.operational.params.json fir fir2
 check_house_params maple gw.house0.operational.params.json maple maple2
+check_house_params oak gw.house0.operational.params.json oak oak2
+check_house_params spruce gw.nolan.operational.params.json spruce
 
 # Box READMEs: a box's ~/README.md is a copy of its instance-README.md in
 # gridworks-infra as committed on origin/main, and only this check notices

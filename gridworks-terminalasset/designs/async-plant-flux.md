@@ -98,4 +98,4 @@ costs:
 About two days for someone who knows the code: half a day each for the
 plant's step loop and emit rule, the operational params input, the scada
 side, and the tests with a rerun of the compose experiment
-(`experiments/2026-11-11-beech-sim-compose/`).
+(`experiments/archive/2026-11-11-beech-sim-compose/`).

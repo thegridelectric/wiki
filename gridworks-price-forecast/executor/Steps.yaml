@@ -33,8 +33,9 @@ data:
     Retried: false
     AbandonedOnStop: false
     Text: >-
-      Load the kept document with its basis; a missing, unreadable or
-      mismatched pair is treated as nothing kept and logged.
+      Load the kept document with its basis and queue it for broadcast;
+      a missing, unreadable or mismatched pair is treated as nothing
+      kept and logged.
   - Process: rabbit
     Idx: 3
     Blocks: true
@@ -49,8 +50,9 @@ data:
     AbandonedOnStop: false
     Text: >-
       Start the watcher, which checks ISO-NE at once and then on its
-      cadence; a kept document that is current is not rebuilt and not
-      broadcast again.
+      cadence; a kept document that is current is not rebuilt. A
+      document queued for broadcast goes out once the channel is up and
+      the startup delay has passed.
   - Process: rabbit
     Idx: 5
     Blocks: true
