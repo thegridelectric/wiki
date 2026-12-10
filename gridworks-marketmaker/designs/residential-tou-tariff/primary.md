@@ -86,7 +86,7 @@ holidays, no shoulder period, no prices, no revision.
 - A gwbase actor that broadcasts at boot loses the message when its
   peers have not bound their queues yet; rabbit drops it and `send`
   reports nothing. The price actor did this on every fresh start and
-  now waits for its channel and a startup delay (gwpf, OPS-729). The
-  stack-level gap stays: the pod has no readiness ordering, so any
-  one-shot boot broadcast from any actor is at risk. The weather actor
-  sends the same way and is next to patch.
+  now waits for its channel and a startup delay, as does the weather
+  actor (gwpf, gwwf, OPS-729; both verified in the dev-sim pod on
+  2026-12-09). The stack-level gap stays: the pod has no readiness
+  ordering, so any one-shot boot broadcast from any actor is at risk.

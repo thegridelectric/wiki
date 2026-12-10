@@ -170,13 +170,14 @@ One request, one reply, no state on the service between them.
   run well under a minute at the fleet's tuning, with the bid lead
   brought back down behind it. `9e93c6c` (optimal-flexibility #15)
   computes the per-node terms once instead of per edge and is separate
-  from the array-form graph, OPS-655, which is the larger cut still
+  from the bruce Rust port, OPS-655, which is the larger cut still
   open; the hours of matrix generation per shape and mode are the same
   cost at deployment time.
 - The matrix seam as a sema word, a manifest beside each cached array
   ([OPS-656](https://linear.app/gridworks/issue/OPS-656)).
-- The graph as arrays in bruce, which takes the largest build from
-  gigabytes to tens of megabytes
+- bruce's graph optimizer in Rust, the structure-preserving port the
+  optimizer-performance-spike measured at a twentyfold cut in time and
+  half the memory on the same bid
   ([OPS-655](https://linear.app/gridworks/issue/OPS-655)).
 - The FLO's reply reaches every LTN, not the one that asked: an LTN
   drops every other house's recommendation each hour (one dropped

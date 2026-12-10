@@ -1,6 +1,6 @@
 # Required energy and usable energy
 
-Status: Draft · Pass 0 · Updated 2026-10-04
+Status: Draft · Pass 0 · Updated 2026-12-09
 
 > What this is: how the scada judges whether a House0 home's thermal store
 > holds enough heat to ride through the coming on-peak hours. Two derived
@@ -51,24 +51,34 @@ forecast, so a heating forecast with no weather forecast behind it is a
 defect, and the pass raises a `RuntimeError` that says so at any hour.
 Then:
 
-1. **Sum the forecast load over three hour bands** across the whole forecast:
-   morning (hours 7 to 11), midday (12 to 15), afternoon (16 to 19).
-2. **Find the most the store can hold.** Start every layer at
+1. **Find the most the store can hold.** Start every layer at
    `MaxEwtF + 10` (three layers per tank; all store tanks under `AllTanks`,
    the buffer's three under `BufferOnly`) and drain it with the layered loop
    below; the total is `max_storage_kwh`.
-3. **Pick the case by the clock:**
-   - *Evening before a weekday, or a weekday before 07:00* (Sunday to
-     Thursday from 20:00; Monday to Friday through 06:59): the store must
-     cover the morning, plus whatever part of the afternoon the heat pump
-     cannot put back during midday. The midday recharge is estimated as
-     `0.8 * 4 h * HpMaxKwEl * COP` (80 % of full power to allow for defrosts
-     and starts), with the COP taken at the coldest midday forecast
-     temperature, less the midday load itself. Required =
-     `morning + max(0, afternoon - (recharge - midday))`, capped at
-     `max_storage_kwh`.
-   - *Weekday midday* (12:00 to 15:59): required = the afternoon sum. No cap.
-   - *Otherwise* (inside an on-peak period, or none coming soon): zero.
+2. **Ask the tariff which on-peak windows lie ahead**
+   (`onpeak_windows_ahead`): none when now is on-peak; otherwise the next
+   OnPeak window of the ops word's tariff when it opens within
+   `PREPARE_HORIZON_H` (11 hours, the off-peak night before a morning
+   window), and the window that follows it on the same day, if any. A
+   holiday takes the windows of the tariff's HolidayReadAs day, so a
+   weekday holiday has none.
+3. **Sum the heating forecast over those windows:**
+   - *Two windows ahead* (a weekday evening or night before a two-window
+     day): the store must cover the first window, plus whatever part of the
+     second the heat pump cannot put back in the gap between them. The
+     recharge is `0.8 * gap hours * HpMaxKwEl * COP` (80 % of full power to
+     allow for defrosts and starts), with the COP taken at the gap's coldest
+     forecast temperature and its highest required supply temperature, less
+     the gap's own load. Required = `first + max(0, second - recharge)`,
+     capped at `max_storage_kwh`.
+   - *One window ahead* (a weekday midday, or any day of a one-window
+     tariff): required = that window's sum. No cap.
+   - *None* (on-peak now, or no window within the horizon): zero.
+
+The horizon is the one number the scada states about preparing: a charging
+choice, not a tariff hour. It keeps a Sunday from charging through its
+Shoulder hours toward Monday morning, which taking the whole 24-hour
+heating forecast as the horizon would do.
 
 ## The layered drain (usable energy, and the cap above)
 
@@ -85,47 +95,44 @@ fresh.
 
 `rwt_f(swt)` is the return temperature for supply water at `swt` against the
 hardest upcoming on-peak hour. It takes the highest `RswtF` among forecast
-hours inside the ops word's `Tariff.OnPeakWindows` (`in_onpeak_window`):
-every window when the morning is still ahead (clock hour after 19 or before
-12), only hours from 16:00 otherwise.
+hours the ops word's tariff bills OnPeak (`in_onpeak_window`). Once an
+OnPeak window has closed today and another is still to come
+(`tou_schedule.clock_windows_split`, by wall time on any day), only hours
+in the windows still to come count, since the night recharges the store
+before the next day's windows; otherwise every on-peak hour in the
+forecast counts.
 
-**Going into a weekend no on-peak hour counts**, since the forecast runs 48
-hours and the windows are weekday ones: from Friday 19:00 to Saturday 06:59
-it holds no on-peak hour at all, and from Saturday 12:00 to 15:59 none from
-16:00. The windows' clock hours then count on any day
-(`in_onpeak_clock_hours`), so Saturday 08:00 or Sunday 17:00 can set the
-required temperature. The weekend is judged as if it were on-peak, which
-counts less of the store as usable than a rule that knew no peak was coming
-would.
+**Going into a weekend no on-peak hour counts**, since the windows are
+weekday ones and the forecast ahead holds none. The windows' clock hours
+then count on any day (`in_onpeak_clock_hours`), under the same
+still-to-come rule, so Saturday 08:00 or Sunday 17:00 can set the required
+temperature. The weekend is judged as if it were on-peak, which counts less
+of the store as usable than a rule that knew no peak was coming would.
 
 Water at or above that required
 temperature gives the full delta-T the distribution system produces at
 `swt`; water more than 10 F below it gives nothing; between, the delta-T
 scales linearly.
 
-## The tariff is assumed, not read
+## The tariff is read, and one number is stated
 
-Everything above about *when* is written for one tariff: weekdays, 07:00 to
-12:00 and 16:00 to 20:00, with a four-hour midday gap. `rwt_f` asks the ops
-word which forecast hours are on-peak, but keeps two clock-hour tests
-("morning still ahead", "from 16:00"). `compute_required_energy_wh` reads
-nothing from `Tariff.OnPeakWindows`: the three hour bands, the weekday
-tests, and the `4` in the recharge estimate are literals. A home whose ops
-word carries different windows gets on-peak control from the word
-(`is_onpeak`, `just_before_onpeak`) and store sizing from the literals, and
-the two disagree. The general rule the literals are a case of: before each
-upcoming window, the store needs that window's load, less what the heat pump
-can recharge in the gap before it. Moving the calculation onto that rule is
+Every "when" above is asked of the ops word's tariff through
+`tou_schedule`: which hours are on-peak, which windows lie ahead, how long
+the gap between two windows is, which day a holiday reads as. The scada
+states no tariff hour. It states one charging number, `PREPARE_HORIZON_H`.
+The rule the windows are summed by: before each upcoming window, the store
+needs that window's load, less what the heat pump can recharge in the gap
+before it. What that rule should become for a home on a flat rate or a
+tariff of a different shape is
 [OPS-551](https://linear.app/gridworks/issue/OPS-551).
 
 **A tariff with no on-peak windows stops the pass.** `rwt_f` takes a `max`
 over the hours that count, and the weekend rule above only widens the days,
-not the hours. An ops word whose `Tariff.OnPeakWindows` is empty leaves
-nothing to take the max of at any hour; one with no window reaching past
-16:00 leaves nothing between 12:00 and 19:59. Either way `rwt_f` raises a
-`ValueError` on every main-loop pass, for usable and required energy alike.
+not the hours. An ops word whose tariff has no OnPeak window leaves
+nothing to take the max of at any hour, and `rwt_f` raises a `ValueError`
+on every main-loop pass, for usable and required energy alike.
 Every house's ops file and every scada test fixture carries both windows,
-but the `gw.tou.tariff` word allows an empty list. Open: what the store
+but the `residential.tou.tariff` word allows a period with no windows. Open: what the store
 judgment means at a house with no on-peak hours (a flat rate), which the
 general rule of OPS-551 has to answer; until then such a tariff needs a
 named refusal at load, not an empty `max`.

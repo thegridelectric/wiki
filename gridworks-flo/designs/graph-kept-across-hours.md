@@ -9,8 +9,8 @@ resident memory measured for both.
 
 > What this is: the FLO worker keeps, from one hour to the next, the part
 > of a house's graph that does not depend on the hour, so a request is the
-> new forecasts in and the arrays out. It follows graph-as-arrays
-> ([OPS-655](https://linear.app/gridworks/issue/OPS-655/graph-as-arrays)),
+> new forecasts in and the arrays out. It follows the bruce Rust port
+> ([OPS-655](https://linear.app/gridworks/issue/OPS-655/first-bruce-rust-port)),
 > which makes the graph small enough to keep. Sharing one pass across the
 > houses of a plant shape is the follow-on, named under "Not here".
 
@@ -70,7 +70,7 @@ across a shifted horizon would add bookkeeping for no saving.
 - **A request is forecasts in, arrays out.** The worker computes the
   cost arrays from the request's price and weather, runs the backward
   pass, reads the bid and answers. Resident memory per house is the kept
-  arrays of graph-as-arrays, tens of megabytes.
+  arrays of the Rust port (OPS-655), tens of megabytes.
 - **The cache has a budget and an eviction rule**, so a fleet of houses
   with many plant shapes cannot grow a worker past the unit's
   `MemoryMax`. Least recently asked goes first.
@@ -108,8 +108,8 @@ across a shifted horizon would add bookkeeping for no saving.
 1. Keep the worker's stderr on success and log it with the answer, so the
    stage times appear in `hw1.flo.log`; deploy; read a day.
 2. The fixture from the journal.
-3. Graph-as-arrays merges (OPS-655); the kept and recomputed columns
-   above are checked against the arrays it ends with.
+3. The bruce Rust port merges (OPS-655); the kept and recomputed
+   columns above are checked against the arrays it ends with.
 4. The long-lived worker in gwflo's pool, with the cache, budget and
    eviction rule; the measurement.
 5. The outcome distills into the FLO executor's Overview paragraph on

@@ -10,6 +10,73 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-10 — Pin the RSWT alignment's actor paths and clear the lint (<!-- pending commit -->, td/aligning-rswt, OPS-765)
+
+**Why.** PR 652 moves the load forecast, the room temperature and the
+RSWT into `heating_curve.py` for the scada and the LTN alike, and its
+pure functions are tested. The actor paths around them were not: the
+derived generator's zone walk for the room temperature, the hour it
+files the rolling distribution energy under and where the published
+forecast starts, and the LTN's `get_RSWT` with its minus-delta-T path.
+Each gets a test on the branch so the behaviour the PR adds is pinned
+before it merges. The one lint failure on the tip (an unused `data`
+after `hold_forecast` took over) goes, and `LoadHistory.update` says
+why the scada's and the LTN's histories differ a little: the scada
+records the hour at its end from the live channel, the LTN some minutes
+before the slot from its copy.
+
+## 2026-12-10 — Aligning energy and RSWT parameters between LTN and Scada (`718d82d1`, PR #652)
+
+**Why.** The LTN and the scada estimated the house's load and required
+supply temperature from two parameter sets, `Ha1Params` on the scada and
+the FLO's on the LTN, and the two disagreed. One heating curve in the ops
+word (`HeatingCurve`: a delta-T line in supply temperature,
+`ChcDeltaTInterceptF`, `ChcDeltaTSwtCoeff`, and a mass flow) is read by
+both through `heating_curve.py`, which also builds the load forecast from
+the recent distribution energy and the weather. The generator holds two
+heating forecasts from one load forecast: the house as forecast, which
+the leaf ally, the cold watch and the LTN's copy read, and local control's
+with the ops word's `LoadOverestimationPercent`. Usable energy runs on
+local control's; the cold watch reads the unboosted value. `Ha1Params`
+and its word leave the snapshot.
+
+## 2026-12-09 — The derived generator reads every tariff hour through tou_schedule (<!-- pending commit -->, jm/layout-lite-015, OPS-729)
+
+**Why.** `compute_required_energy_wh` and `rwt_f` stated the Versant
+tariff by clock: forecast buckets at 7 to 11, 12 to 15 and 16 to 19
+o'clock, a weekday-and-hour test for which on-peak windows lie ahead,
+the midday gap's length as the 4 in `0.8*4*HpMaxKwEl`, and in `rwt_f`
+"afternoon only" as 12 to 19 and "from 16:00". The scada speaks
+`residential.tou.tariff` and `tou_schedule` is its one answer to "is it
+on-peak", so the generator asks it for the next OnPeak window and its
+same-day successor (`onpeak_windows_ahead`), sums the forecast over
+those windows, and takes the gap's length and weather from the gap
+itself; `rwt_f` splits the tariff's windows by wall time
+(`tou_schedule.clock_windows_split`) and counts only the windows still
+to come once one has closed. The one number left is
+`PREPARE_HORIZON_H = 11`, how long before a window the store prepares,
+chosen to keep Sunday charging where it was (the forecast as horizon
+would have charged through Sunday's Shoulder hours). An oracle test
+holds the pass to the clock rule at every hour of the week on the
+fixture tariff; differences are confined to what the clock rule could
+not see: a weekday holiday prepares for nothing, a one-window tariff
+prepares for its one window, the gap's weather is the gap's and not
+every midday in a 48-hour weather forecast, and from inside an
+afternoon window `rwt_f` no longer counts the next day's afternoon.
+
+## 2026-12-09 — A hub event the layout expects and no actor reads is a Warning glitch (`91d5838f`, jm/hubitat-unhandled-post-glitch, OPS-771)
+
+**Why.** The Hubitat actor accepted every Maker API POST with a 200 and
+dropped any event with no registered handler, in silence. At every
+two-pi house the thermostat actors run in the secondary scada and the
+hub posts to the primary, so no handler ever exists there and the push
+path has been dead at every house without a trace in the log or the
+journal (found at beech, 2026-12-09). The actor now knows from the layout
+which (device, attribute) pairs its hub is expected to post, and an event
+in that set with no handler in its process sends `hubitat-event-unhandled`,
+once a day. Events the layout never asked for (humidity, battery) stay
+silent. Test in `tests/actors/test_field_glitches.py`.
+
 ## 2026-12-04 — Fixing several issues discovered after Elm failure (`b7375e62`, PR #650, OPS-727 and OPS-728)
 
 **Why.** The Nov 27 night at elm (OPS-727) found a leaf ally that could
@@ -21,7 +88,9 @@ in both House0 allies, with a test on the hazel no-sieg fixture; the
 scada has a case for `FloRefusal` and a test that it does not raise;
 `ScadaData.record_latest` is the only writer of latest channel values,
 so the cold judgment and the store temperatures read what the sensors
-last said; and the actor-exception path sends a Warning glitch.
+last said; and a temperature that fails to convert is a Warning glitch
+from the scada, once per channel and then daily, where the controllers
+had sent one every pass.
 
 ## 2026-12-07 — Each platform builds on its own runner, with a layer cache (`7c4a697e`, jm/layout-lite-015, OPS-729)
 

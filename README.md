@@ -86,6 +86,7 @@ design area.
 | [`gridworks-proactor/`](gridworks-proactor/) | The MQTT-native "live actor" + monitored-communication infra under the scada (first-pass spec) |
 | [`ear/`](ear/) | The universal audit tap / fundamental persistence mechanism |
 | [`shovel/`](shovel/) | Mirrors the audit tap onto the analytics broker, one way |
+| [`gridworks-systems-monitor/`](gridworks-systems-monitor/) | IT and systems monitoring from the analytics side: is what was published also delivered, and how late; never on the production broker |
 | [`rmqbot/`](rmqbot/) | The deployed RabbitMQ/MQTT broker: hosting, TLS/certs, ops |
 | [`gridworks-fleet-index-service/`](gridworks-fleet-index-service/) | FIS — the connection-authority (mTLS + instance authorization) |
 | [`gridworks-scada/`](gridworks-scada/) | The residential heat-pump SCADA — legacy cleanup in discovery (see its `PROCESS.md`) |

@@ -11,8 +11,7 @@ repo's git history.
 
 Newest at the top.
 
-<!-- pending commit -->
-## 2026-12-07 — No tick until the channel is up and the startup delay has passed (jm/weather-send-when-consuming, OPS-729)
+## 2026-12-09 — No tick until the channel is up and the startup delay has passed (`848b31c`, squash of jm/weather-send-when-consuming, PR #24, OPS-729)
 
 **Why:** the tick thread sent emissions with no regard for the rabbit
 channel, and a stream with no published state emits on the first tick,

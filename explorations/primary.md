@@ -21,6 +21,9 @@ ones stay under that domain's `research/explorations/`.
 
 ## Current explorations
 
+- [`platform-monitoring-practice.md`](platform-monitoring-practice.md) — what
+  the SRE workbook and Prometheus practice say about detecting gaps in a
+  data pipeline; for the analytics-side monitor (OPS-770).
 - [`home-assistant-ltn.md`](home-assistant-ltn.md) — porting proactor/SCADA
   capabilities into a Home Assistant-native form (an "LTN wrapper" on HA).
 - [`fleet-planes-pets-to-livestock.md`](fleet-planes-pets-to-livestock.md) —

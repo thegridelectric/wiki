@@ -10,6 +10,25 @@ repo's git history.
 
 Newest at the top.
 
+## 2026-12-09 — tests pass (`e887c21`, jm/layout-lite-015, OPS-729)
+
+**Why:** `aff60c1` made the sync frozen on a runner, but `uv run` checks
+the lock on its own before each staging check and failed on the same
+missing sibling. `ci.sh` now exports `UV_LOCKED` or `UV_FROZEN` once, so
+every uv command in the gate takes the same stance.
+
+## 2026-12-09 — ci.sh syncs frozen where the sibling optimal-flexibility is absent (`aff60c1`, jm/layout-lite-015, OPS-729)
+
+**Why:** `tests.yml` failed on every push: `uv sync --locked` checks the
+lock against `pyproject.toml`, whose `rerun` group names the bruce
+package at `../optimal-flexibility`, and the runner has no such checkout,
+so uv could not generate its metadata. `ci.sh` now uses `--locked` when
+the sibling checkout exists and `--frozen` otherwise, the Dockerfile's
+own choice, so the laptop still catches a stale lock and the runner
+installs the lock as it is. The sibling path source itself is the
+problem; OPS-774 pins bruce by tag and takes the sibling out of both
+locks.
+
 ## 2026-12-07 — run ci.sh in github actions (`97d4e7c`, jm/layout-lite-015, OPS-760)
 
 **Why:** `ci.sh` was the gate, with both snapshots' staging checks and

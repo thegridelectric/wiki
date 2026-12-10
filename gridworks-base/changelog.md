@@ -9,6 +9,21 @@ This changelog does NOT track wiki edits — those live in the wiki
 repo's git history.
 
 
+<!-- pending commit -->
+## 2026-12-09 — pika 1.5: as_bytes is a local helper, lock on 1.5.1, version 0.7.5 (jm/pika-1-5, OPS-772)
+
+**Why.** pika 1.5.0 (2026-11-17) removed `pika.compat`, which held Python 2
+shims and was never public API; its one function gwbase used, `as_bytes`,
+moved to the private `pika._utils`. `credentials.py` imported it for the
+mechanism check, so any consumer that resolved pika 1.5 failed at import,
+and the systems monitor pinned `pika<1.5` to get past it. The check now
+uses a four-line local helper of the same meaning, so gwbase depends on
+no private pika module and runs on pika 1.3 through 1.5. The lock moves to
+1.5.1 and the version to 0.7.5 so consumers can take the release and drop
+their pins. pika-stubs stays: pika 1.5 ships `py.typed`, but dropping the
+stubs opens four pyright errors in pika's own inline typing, a separate
+change.
+
 ## 2026-12-07 — The broker image builds on any branch, each platform on its own runner (`4ffde15`, jm/docker-hygiene, PR #198, OPS-760)
 
 **Why:** `broker-image.yml` built from `main` alone, so an experiment on the

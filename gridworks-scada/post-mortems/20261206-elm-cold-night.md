@@ -282,7 +282,8 @@ and buffer depths 2 and 3 near 105 °F, the test never passed during the
 4.2 kWh went into the buffer top, and the emitters drew it straight back
 out. By the LTN's model the buffer was full from the first minute and
 the energy it bought was for the store. The same disagreement that
-judged the buffer empty at 23:06 had already decided, an hour earlier,
+judged the buffer empty at 23:06 had already decided, an 
+hour earlier,
 that no heat would reach the store.
 
 Two designs already name this seam. `heating-curve-two-models`
@@ -301,6 +302,7 @@ agree; or the two words of OPS-668 make the disagreement explicit and
 each reader declares which it uses. The house's own warm-up rate in its
 operational params ("The service level question") is wanted under any
 of them. The hold lifts when one is chosen and rolled.
+
 
 Beside the RSWT, `usable-energy` read 0 Wh for the whole window with the
 store at 93 to 104 °F, so the store was empty by the scada's rule all

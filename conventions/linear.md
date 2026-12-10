@@ -91,6 +91,11 @@ Two integration-specific labels, and how size relates to `design`:
 
 - **`design`** — marks a design issue (↔ a `wiki/**/designs/` file); the
   bijection keys on this label.
+- **`post-mortem`** — an after-the-fact failure analysis, written up at
+  `wiki/<domain>/post-mortems/<yyyymmdd>-<slug>.md` with the issue id in its
+  `Status:` line. A post-mortem is not a design and is outside the bijection:
+  it does not take the `design` label, and the fixes it names each get their
+  own design issue. It counts as triage on its own.
 - **`nit`** — sub-threshold software cleanup **not worth a wiki design**. So
   `nit` and `design` are **mutually exclusive** — a nit is by definition the
   work that doesn't earn a design.
@@ -213,7 +218,7 @@ reserve that for **non-project** summer work.
 ## Triage hygiene
 
 Every open issue assigned to you is either **closed** or carries at least one of
-{`design`, `parked`, `nit`} — so nothing sits silently untriaged.
+{`design`, `parked`, `nit`, `post-mortem`} — so nothing sits silently untriaged.
 **Hardware/electronics and ops-engineering work is its own category** (neither a
 wiki design, parked, nor a nit): a clear component tag (`electronics`, `alerts`, …)
 is its triage. `tools/linear-snapshot.sh` surfaces violations.

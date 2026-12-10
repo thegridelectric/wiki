@@ -1,6 +1,6 @@
 # The consumers
 
-Status: Accepted · Pass 1 · Updated 2026-12-08
+Status: Accepted · Pass 1 · Updated 2026-12-09
 
 > What this is: the spoke for the ripple now that `residential.tou.tariff`
 > 000 is in the registry: who writes it, who reads it, and which hand copy
@@ -8,16 +8,51 @@ Status: Accepted · Pass 1 · Updated 2026-12-08
 
 ## Do this next
 
-**The price service's reader is next** (the "Order" table below). The
-dashboard's dev run is done: on 2026-12-07 the page drew elm's
-Thanksgiving window from the tariff the layout states, with no band
-and no negative hour on the holiday and bands at 07-12 and 16-20 on the
+**The web stack: fix the failing check on gridworks-web-backend PR #44
+and merge it, merge gridworks-web-frontend PR #44, deploy web-api2.**
+Then the scada's derived-generator TODO below, the scada PR from
+`jm/layout-lite-015` (`7c4a697e`, pushed, no PR yet) and the tlayouts PR
+(`jm/layout-lite-015`, three commits ahead of main, not yet pushed); then
+the houses roll to 015 one by one. The journalkeeper (PR #215) and the
+alerter (`33b759e`, 014 and 015 with `HpRunningOnpeak`) already run on
+their boxes. The price service, the MarketMaker and the weather service
+run main as of 2026-12-09 18:22 ET (gwpf `524db97`, gwmm `602736a`, gwwf
+`848b31c`) with their startup-delay lines, and the dev-sim pod runs the
+same tags; the maker's 19:00 ET hour on 2026-12-09 named
+`versant.a1.home.eco.bonus` with the on-peak delivery of 588.532 USD/MWh
+on hw1 and in the pod. The gwbase LTN port is done on `jm/hello-world`
+and waits on its commit; the prod LTNs are the scada's, on the ltn box.
+All six houses send 014 today.
+
+On the restart the price actor re-announced its kept document once,
+30 s after start; the journal shows no new row for it because the
+journalkeeper dedupes a replayed broadcast on the message id
+(`gridworks-journalkeeper/src/gjk/sema_message_persistor.py:67`), which
+is the intended path.
+
+The bar's price half is met on the dev-sim pod
+(`experiments/2026-12-09-tou-tariff-price-service/`): every hour of the
+price service's forecast and the maker's cleared price at 18:00 ET took
+their delivery from the word, the maker named the tariff by the
+instance's Alias, no hour was negative, and the four houses' summaries
+served the same tariff text the page reads. The holiday clause cannot
+run live until a tariff holiday falls inside a 72-hour forecast window
+(12-25 is the next); both readers' tests pin the Thanksgiving hour on
+the Versant instance, and the 12-07 dashboard run drew it from the
+journal. The alerter's verdict, the bar's third reader, waits on
+`HpRunningOnpeak` under OPS-602.
+
+What is done: on 2026-12-07 the dashboard's dev run drew elm's
+Thanksgiving window from the tariff the layout states, with no band and
+no negative hour on the holiday and bands at 07-12 and 16-20 on the
 weekdays around it (`experiments/2026-12-07-tou-tariff-dashboard/`).
 The dev-sim pod serves all four sim houses as `layout.lite` 015 with
 the Versant instance, and elm1's price panel drew Tuesday's two bands
-from it with no negative hour, once the price actor's boot broadcast
+from it with no negative hour once the price actor's boot broadcast
 reached the journal (the fix and the finding are in the same
-experiment folder). Two things the run left:
+experiment folder). On 2026-12-09 the pod ran both patched actors and
+the journal had the price forecast and the first weather emissions
+within a minute of the pod's start. Two things the run left:
 
 - The bar's "axis title in the tariff's zone" is not met: no plot has a
   time axis title, and the branch sets one only on the FLO horizon
@@ -46,15 +81,18 @@ open the two PRs, the scada's with its sculpt list: a weekday holiday
 is billed OffPeak or Shoulder, never OnPeak
 (`tests/test_tou_schedule.py`); the House0 buffer-only machine asks
 `tou_schedule.next_window` for the next OnPeak window; a stored 014
-layout does not decode as the current word. **TODO before the scada PR
-merges:** the derived generator still states tariff hours by hand: the
-morning, midday and afternoon energy buckets at 7 to 11, 12 to 15 and
-16 to 19 o'clock and the weekday-and-hour test that starts the
-onpeak preparation
-(`gw_spaceheat/actors/derived_generator.py:1155-1184`). Each reads the
-tariff's OnPeak windows through `tou_schedule`; the scada states no
-tariff hour in any form. Then every other reader in the table below,
-in the order of "Order".
+layout does not decode as the current word; the derived generator asks
+`tou_schedule` for the next OnPeak window and its same-day successor
+and sums the heating forecast over those windows, so the store
+judgment and the on-peak control read one tariff (the oracle test holds
+it to the Versant clock rule at every hour of the week, and a weekday
+holiday or a one-window tariff prepares for what the tariff has); the
+eleven hours before a window from which the store prepares is the one
+number the scada states, as a charging choice and not a tariff hour;
+`rwt_f` counts only the windows still to come once one has closed
+today, and no longer counts the next day's afternoon hours from inside
+this afternoon's window. Then every other reader in the table below, in
+the order of "Order".
 
 ## Who writes it
 
@@ -69,10 +107,10 @@ sends it in `layout.lite` 015.
 | tlayouts | `residential.tou.tariff` 000 (`b04997e`), published | writes `VERSANT_A1_HOME_ECO_BONUS` (`tlayouts/tariffs.py`), one instance shared by the houses on that rate | done: the windows-only `TariffSpec` |
 | scada | `layout.lite` 015 (`41f678c9`), published | `tou_schedule.py`: the period a moment is billed in, the next window of a period | done: the days-of-week-only test and the House0 machine's hardcoded hours |
 | LTN (in scada) | the scada's snapshot | `Tariff.TimezoneStr` from the operational params | done, `8d2a39c7` |
-| gridworks-ltn (gwbase port) | `layout.lite` 015 (`jm/hello-world`), `gw.operational.params` 000; staging allowed | `Tariff.TimezoneStr` from the operational params, as the scada LTN does | the `timezone_str` setting; its FLO request also lags the in-place edits of `heating.curve` and `cop.curve` |
+| gridworks-ltn (gwbase port) | `layout.lite` 015 and `flo.params` 005 (`jm/hello-world`), `gw.operational.params` 000; staging allowed | `Tariff.TimezoneStr` from the operational params, as the scada LTN does | done, on the branch: the `timezone_str` setting, and the FLO request's old curve fields |
 | journalkeeper | `layout.lite` 001 to 015 (`jm/layout-lite-015`); published only | the row every other reader is served from | nothing |
-| price service | none of these words; `gwpf/tariff.py` is the hand copy | periods, seasons, delivery prices, holidays, from a `residential.tou.tariff` instance | `gwpf/tariff.py` |
-| MarketMaker | none | the tariff its market declares, by `TariffAlias` | its own copy of the prices |
+| price service | `residential.tou.tariff` 000 (`jm/tariff-from-word`), published | `tariff.py`: the rung, season and delivery price of an hour, with holidays and observance, from the registry's Versant instance in the snapshot's sample | done: the hand copy of the sheet |
+| MarketMaker | `residential.tou.tariff` 000 (`jm/tariff-from-word`), published | `tariff.py`, the price service's reader twinned: the rung, season and delivery price of an hour from the registry's Versant instance in the snapshot's sample; `latest.price` names it by the instance's Alias | done: the hand copy of the sheet |
 | web gateway and api | `layout.lite` 014 and 015 (gateway), 001 to 015 (api), `gw.house.summary` 004 (`jm/layout-lite-015`); published only | the gateway's pair is the version the fleet sends and the one coming | the api's 011 to 013, as the fleet moves |
 | dashboard | hand-written zod twins of `layout.lite` 015 and 014, `residential.tou.tariff` and its closure, `gw.house.summary` 004 and 003 (`jm/layout-lite-015`) | `tou-tariff.ts`: the period, season and delivery premium of an hour, with holidays; `OnPeak` spans for the pink bands and the FLO bars; `Tariff.TimezoneStr` as every plot's time axis zone | done: the $530 constant and the weekday-only spans; the fleet fallback route (now `residential.tou.tariff`) when every house sends 015 |
 | alerter | `layout.lite` 014 and 015 (`jm/layout-lite-015`), the two latest published, so a fleet in transition reads whole | `OnPeak` windows and holidays from the stored layout | the legacy detector's `check_hp_on_during_onpeak` (OPS-602) |

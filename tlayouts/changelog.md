@@ -10,6 +10,42 @@ repo's git history.
 
 Newest at the top.
 
+<!-- pending commit -->
+## 2026-12-10 — elm boiler back in service (jm/elm-boiler-in-service, OPS-215)
+
+**Why.** The Elm owner has repaired the oil boiler, so the layout's
+`gw.boiler.backup` says `InService: true` again. `UsesBackupWhenCold`
+stays false in the operational params: the house is not to run the
+boiler, and a cold house goes to the heat pump under ColdOverride, on
+peak included. The scada reads `InService` only in its boot pair check,
+so the roll changes no behaviour. `elm.uploaded.json` catches up with
+the 2026-12-09 stat move to the primary scada, which did not regenerate
+it.
+
+## 2026-12-10 — Aligning house energy and RSWT calculations (`450ff09`, main, PR #9)
+
+**Why.** The RSWT estimate in the operational params moves from the
+design-day / intermediate-point parametrization (`DdPowerKw`, `DdRswtF`,
+`IntermediateRswtF`, `MassFlowKgH`, ...) to a constant-heat-call fit:
+`ChcDeltaTInterceptF`, `ChcDeltaTSwtCoeff` and `ChcMassFlowKgH`, so the
+params word states the same model the scada's house-energy and RSWT
+calculations use. Every house gen and its params output regenerate; the
+Elm fit is taken only on the hours in which the Bedrooms zone alone held
+a constant heat call, since that zone runs out of capacity first. Oak
+moves back to the LTN. The pairing scada change is scada PR 652.
+
+## 2026-12-09 — Honeywell stat actors run in the primary scada (`d3f2006`, main, OPS-771)
+
+**Why.** The stat pollers ran in the secondary scada while the hubitat
+actor that serves the hub's event POSTs runs in the primary, on another
+pi. Event handlers register only within one process, so the hub's events
+reached the primary and were dropped, at every hubitat house, since the
+push path was built. The stat nodes move to the primary hierarchy in
+the shared hubitat zone generator; the five hubitat houses regenerate
+with only their stat nodes' `ActorHierarchyName` changing. The sim
+pairs' committed outputs were already stale against their gens before
+this change and are left as they were.
+
 ## 2026-12-07 — Adding elm1 and elm2 (`f17ac7d`, jm/layout-lite-015, OPS-729)
 
 **Why.** The branch forked before the elm sims merged on main, so

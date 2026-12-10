@@ -7,6 +7,18 @@ corresponding code-repo commit.
 
 This changelog does NOT track wiki edits.
 
+## 2026-12-09 — Price delivery from the residential.tou.tariff word (`602736a`, squash of jm/tariff-from-word, PR #88, OPS-729)
+
+**Why:** `tariff.py` was a hand copy of the Versant A-1 sheet, the twin
+of the price service's, and the two were kept equal by hand. The seed
+now vendors `residential.tou.tariff`, and the module reads the
+registry's Versant instance from the snapshot's sample by the word's
+own reading rule, with holidays, observance, season and rung; the price
+table, the window hours and the holiday list are gone from the code,
+and `latest.price` names the tariff by the instance's own Alias. The
+tariff tests mirror the price service's: the Thanksgiving hour, the
+last-Monday ordinal in a five-Monday May, every observance value and
+the winter season's wrap over the year end.
 
 ## 2026-12-07 — The snapshot's staging check runs in CI, on the regen the seed states (`7971026`, squash of jm/sema-staging-check, PR #87, OPS-760)
 

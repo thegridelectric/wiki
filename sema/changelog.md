@@ -8,6 +8,19 @@ corresponding code-repo commit.
 This changelog does NOT track wiki edits — those live in the wiki
 repo's git history.
 
+## 2026-12-10 — gw.delivery.completeness 000, staging (`1324c93`, OPS-772)
+
+The systems monitor's first record: of the messages a source heard
+published in a window, how many a sink holds. The word is fleet-grained
+and counts only: published and delivered, assets heard and assets with a
+miss, the slowest delivery lag. No terminal asset and no id list, so the
+message is the same size at six homes and at ten thousand, where a
+broker fault would otherwise put 120,000 ids in one record; which
+houses and which ids is forensics the detector logs. An offline house
+is in no count, since the window is bounded by time heard at the
+source. Four axioms, one mutation test per clause, the 12-07 hole as
+the example.
+
 ## 2026-12-03 — gw.house.summary 004 accepts layout.lite 015 (`53cc1c3`, OPS-729)
 
 `gw.house.summary` is the one word the dashboard reads a house's layout

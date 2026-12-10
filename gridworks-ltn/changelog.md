@@ -13,16 +13,31 @@ Newest at the top.
 
 ---
 
-## 2026-12-03 — The LTN port's snapshot moves to layout.lite 015 (pending commit, jm/hello-world, OPS-729)
+## 2026-12-09 — The snapshot at layout.lite 015 and flo.params 005; the zone is the tariff's; the load regression (pending commit, jm/hello-world, OPS-729)
 <!-- pending commit -->
 
-The seed takes the current snapshot grammar, `package_name`,
-`vendor_dir` and a `staging.allow` list of the staging words its closure
-reaches, and the regen script becomes one `sema snapshot regen` call;
-`layout.lite` is pinned at 015. The regen at sema `53cc1c3` also brings
-the in-place edits of the staging words `heating.curve` and `cop.curve`
-since the port's last snapshot, which the FLO request code does not yet
-read.
+**Why:** three things the LTN port lagged the scada's LTN on, in one
+change because the regen alone does not compile. The seed takes the
+current snapshot grammar (`package_name`, `vendor_dir`, a
+`staging.allow` list of the staging words its closure reaches) and the
+regen script becomes one `sema snapshot regen` call; `layout.lite` is
+pinned at 015, so the operational params state `residential.tou.tariff`
+and the port reads `Tariff.TimezoneStr` for its zone, the same place the
+scada's LTN reads it (scada `8d2a39c7`); the `timezone_str` setting is
+gone and the contract handler takes the zone from the actor. The regen
+at sema `53cc1c3` also brings `cop.curve` 001 (one lift coefficient),
+`heating.curve` with the regression coefficients, and `flo.tuning.bruce`
+003, and the FLO service speaks `flo.params` 005 (gridworks-flo
+`c0eff8b`), so the request moves to 005 and the load model to the
+scada's: the baseline curve with no history, else the regression over
+the last four hours of distribution energy (the scada's
+`last-hour-dist-energy` channel) and outdoor temperature, rolled forward
+hour by hour, with the average zone temperature as the room temperature;
+the RSWT is the radiator law from the design-day point. The willow test
+pair is tlayouts `b04997e`. Tests: the zone follows the tariff; the load
+is the baseline without a history and departs from it with one; the
+design-day anchor returns its own RSWT; the histories keep four hours and
+replace a repeated hour.
 
 ## 2026-11-18 — remove dead  get_house_available_kwh (`310675cc`, main, PR #628, OPS-654)
 

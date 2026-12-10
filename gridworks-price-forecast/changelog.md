@@ -7,8 +7,29 @@ that commit.
 
 Newest at the top.
 
-<!-- pending commit -->
-## 2026-12-07 — Announce the forecast when the channel is up, after a startup delay (jm/price-publish-when-consuming, OPS-729)
+## 2026-12-09 — Price delivery from the residential.tou.tariff word; announce when the channel is up (`524db97`, merge of jm/tariff-from-word, PR #4, OPS-729)
+
+**Why:** `tariff.py` was a hand copy of the Versant A-1 sheet, one of
+two in the fleet (the MarketMaker has the other), and the dashboard's
+copy disagreed with it on holidays: the negative price of OPS-726. The
+seed now vendors `residential.tou.tariff`, and the module reads the
+registry's Versant instance from the snapshot's sample, resolving
+holidays, observance, season and rung by the word's own reading rule;
+the price table, the window hours and the holiday list are gone from
+the code. The forecast's test pins its prices through the same reader,
+and the tariff tests cover the Thanksgiving hour, the last-Monday
+ordinal in a five-Monday May, every observance value and the winter
+season's wrap over the year end.
+
+## 2026-12-07 — Announce the kept forecast once at start, not on reconnect (`cdd0b4f`, jm/price-publish-when-consuming, OPS-729)
+
+**Why:** the first cut re-announced the kept document on every
+reconnect. The journal already has it, so a reconnect sends nothing;
+the kept document is queued for broadcast in the constructor and goes
+out once, when the channel is first up after a start. `PriceActor.tick`
+is the one place a document is sent from.
+
+## 2026-12-07 — Announce the forecast when the channel is up, after a startup delay (`5cb5a77`, jm/price-publish-when-consuming, OPS-729)
 
 **Why:** the actor's first document is built within a second of start,
 and `publish` ran on the watcher's thread with no regard for the
